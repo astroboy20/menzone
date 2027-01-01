@@ -1,18 +1,17 @@
 'use client'
 
 import * as React from 'react'
-import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
-import { Bookmark, LockKeyhole, MessagesSquare, PenLine } from 'lucide-react'
+import { Bookmark, MessagesSquare, PenLine } from 'lucide-react'
 import { useApp } from '@/components/app/app-provider'
 import { AppSidebar, type SidebarActive } from '@/components/feed/app-sidebar'
 import { EmptyState } from '@/components/feed/empty-state'
 import { MobileNav } from '@/components/feed/mobile-nav'
+import { MobileTopBar } from '@/components/feed/mobile-top-bar'
 import { PostCard, RepostCard } from '@/components/feed/post-card'
 import { RightRail } from '@/components/feed/right-rail'
 import { ThreadCard } from '@/components/feed/thread-card'
 import { UserAvatar } from '@/components/feed/user-avatar'
-import { MenzoneLogo } from '@/components/brand/menzone-logo'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { allThreads, buildFeedItems, savedPosts } from '@/lib/feed'
@@ -60,15 +59,7 @@ export function FeedScreen({
         <AppSidebar active={sidebarActive} />
 
         <main className="min-h-dvh w-full min-w-0 max-w-[680px] border-border pb-24 lg:border-x lg:pb-12">
-          <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background px-4 lg:hidden">
-            <Link href="/feed" aria-label="Menzone feed" className="inline-flex rounded-md">
-              <MenzoneLogo symbolClassName="size-8" wordmarkClassName="text-lg" />
-            </Link>
-            <span className="inline-flex max-w-[55%] items-center gap-2 rounded-full border border-border bg-background py-1 pr-3 pl-1 text-xs font-semibold text-foreground">
-              <UserAvatar username={username} size="xs" highlight />
-              <span className="truncate">{username}</span>
-            </span>
-          </div>
+          <MobileTopBar />
 
           <div className="px-4 sm:px-6">
             {view === 'feed' ? (
@@ -77,9 +68,6 @@ export function FeedScreen({
                   <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
                     The Zone
                   </h1>
-                  <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
-                    What&apos;s happening? What are people talking about?
-                  </p>
                 </header>
 
                 <Tabs
@@ -122,10 +110,7 @@ export function FeedScreen({
                   ))}
                 </div>
 
-                <section
-                  aria-label="Create a post"
-                  className="mt-4 rounded-2xl border border-border bg-background p-4"
-                >
+                <section aria-label="Create a post" className="mt-4">
                   <div className="flex items-center gap-3">
                     <UserAvatar username={username} highlight />
                     <button
@@ -133,30 +118,14 @@ export function FeedScreen({
                       onClick={() => openComposer({ topic: topic === 'all' ? undefined : topic })}
                       className="h-11 flex-1 rounded-full bg-surface px-4 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
                     >
-                      What has been on your mind lately?
+                      What&apos;s on your mind?
                     </button>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <LockKeyhole aria-hidden="true" className="size-3.5 text-primary" />
-                      Posting anonymously as{' '}
-                      <span className="max-w-36 truncate font-semibold text-primary">{username}</span>
-                    </span>
-                    <Button
-                      size="sm"
-                      onClick={() => openComposer({ topic: topic === 'all' ? undefined : topic })}
-                      className="ml-auto h-9 rounded-full px-4 font-semibold"
-                    >
-                      <PenLine data-icon="inline-start" />
-                      Share with the Zone
-                    </Button>
                   </div>
                 </section>
 
                 <FeedList
                   items={items}
                   emptyTitle="Nothing here yet"
-                  emptyDescription="No posts match this filter. Try another topic, or start the conversation yourself."
                   emptyAction={
                     <Button
                       onClick={() =>
@@ -178,9 +147,6 @@ export function FeedScreen({
                   <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
                     Threads
                   </h1>
-                  <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
-                    Longer thoughts, told in connected posts.
-                  </p>
                 </header>
 
                 {threads.length > 0 ? (
@@ -194,7 +160,6 @@ export function FeedScreen({
                     <EmptyState
                       icon={MessagesSquare}
                       title="No threads yet"
-                      description="A thread connects several posts into one longer story. Turn on “Create a thread” in the composer to start one."
                       action={
                         <Button
                           onClick={() => openComposer()}
@@ -214,11 +179,8 @@ export function FeedScreen({
               <>
                 <header className="pt-6 sm:pt-8">
                   <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
-                    Saved Posts
+                    Saved
                   </h1>
-                  <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
-                    Posts you kept to come back to.
-                  </p>
                 </header>
 
                 {saved.length > 0 ? (
@@ -232,7 +194,6 @@ export function FeedScreen({
                     <EmptyState
                       icon={Bookmark}
                       title="Nothing saved yet"
-                      description="Use the three-dot menu on any post and choose “Save post” to keep it here."
                       action={
                         <LinkButton href="/feed" className="h-10 rounded-full px-5 font-semibold">
                           Browse the feed
@@ -283,23 +244,16 @@ function FilterChip({
 function FeedList({
   items,
   emptyTitle,
-  emptyDescription,
   emptyAction,
 }: {
   items: ReturnType<typeof buildFeedItems>
   emptyTitle: string
-  emptyDescription: string
   emptyAction?: React.ReactNode
 }) {
   if (items.length === 0) {
     return (
       <div className="mt-5">
-        <EmptyState
-          icon={MessagesSquare}
-          title={emptyTitle}
-          description={emptyDescription}
-          action={emptyAction}
-        />
+        <EmptyState icon={MessagesSquare} title={emptyTitle} action={emptyAction} />
       </div>
     )
   }

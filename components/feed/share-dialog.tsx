@@ -41,9 +41,9 @@ export function ShareDialog({
     const ok = await copyToClipboard(url)
     if (ok) {
       setCopied(true)
-      toast.success('Link copied', { description: 'The post link is on your clipboard.' })
+      toast.success('Link copied')
     } else {
-      toast.error('Could not copy the link', { description: 'Copy it manually from the box above.' })
+      toast.error('Could not copy the link')
     }
   }
 
@@ -63,25 +63,18 @@ export function ShareDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold tracking-tight">Share this post</DialogTitle>
-          <DialogDescription className="leading-relaxed">
-            Send it to someone who might need to read it, or keep the link for later.
-          </DialogDescription>
+          <DialogTitle className="text-lg font-bold tracking-tight">Share</DialogTitle>
+          <DialogDescription className="sr-only">Copy this post&apos;s link</DialogDescription>
         </DialogHeader>
 
         <div className="rounded-xl border border-border bg-surface p-3.5">
-          <p className="editorial-kicker text-muted-foreground">Post link</p>
-          <p className="mt-1.5 truncate text-sm font-medium text-foreground">{url}</p>
+          <p className="truncate text-sm font-medium text-foreground">{url}</p>
         </div>
 
         <blockquote className="rounded-xl border border-border p-3.5">
-          <p className="text-xs font-semibold text-muted-foreground">{post.author} · Anonymous member</p>
+          <p className="text-xs font-semibold text-muted-foreground">{post.author}</p>
           <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-foreground">{post.body}</p>
         </blockquote>
-
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Links open the feed in this browser. Posts are stored on this device in the prototype.
-        </p>
 
         <DialogFooter showCloseButton={false}>
           {canNativeShare ? (

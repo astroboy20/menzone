@@ -50,7 +50,7 @@ export function SectorSelect({
         }
       >
         <span className={cn('truncate', !value && 'font-normal text-muted-foreground')}>
-          {value || 'Search for your sector'}
+          {value || 'Select…'}
         </span>
         <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
       </PopoverTrigger>
@@ -58,7 +58,7 @@ export function SectorSelect({
         <Command>
           <CommandInput placeholder="Search sectors…" />
           <CommandList>
-            <CommandEmpty>No sector found. Try “Other”.</CommandEmpty>
+            <CommandEmpty>No sector found</CommandEmpty>
             <CommandGroup>
               {SECTORS.map((sector) => (
                 <CommandItem

@@ -302,7 +302,7 @@ export function CommentSection({
     if (!text) return
     addComment(postId, text)
     setBody('')
-    toast.success('Comment posted', { description: 'Your comment appears under the post.' })
+    toast.success('Comment posted')
   }
 
   function submitReply(parentId: string) {
@@ -311,7 +311,7 @@ export function CommentSection({
     addComment(postId, text, parentId)
     setReplyBody('')
     setReplyingTo(null)
-    toast.success('Reply posted', { description: 'It is threaded under the original comment.' })
+    toast.success('Reply posted')
   }
 
   function toggleCollapsed(id: string) {
@@ -355,11 +355,7 @@ export function CommentSection({
             />
           ))}
         </div>
-      ) : (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Be the first to say something. Short, honest replies are welcome.
-        </p>
-      )}
+      ) : null}
 
       <form onSubmit={submitComment} className="mt-5 flex gap-3">
         <UserAvatar username={me} highlight size="sm" />
@@ -383,10 +379,7 @@ export function CommentSection({
             rows={2}
             className="min-h-16 rounded-xl"
           />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
-              Commenting as <span className="font-semibold text-primary">{me}</span>
-            </p>
+          <div className="mt-2 flex justify-end">
             <Button
               type="submit"
               size="sm"
@@ -394,7 +387,7 @@ export function CommentSection({
               className="h-9 rounded-full px-4 font-semibold"
             >
               <Send data-icon="inline-start" />
-              Post comment
+              Post
             </Button>
           </div>
         </div>

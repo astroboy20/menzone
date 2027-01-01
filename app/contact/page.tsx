@@ -11,11 +11,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <ContentPage
-      kicker="Contact"
-      title="Talk to us."
-      intro="Questions, feedback or concerns about Menzone are welcome. Because this is a prototype, contact channels are not live yet — here is what will be available and where to go if you need support right now."
-    >
+    <ContentPage title="Contact">
       <ContentSection title="For product questions and feedback">
         <div className="flex gap-3 rounded-2xl border border-border bg-surface p-5 text-sm">
           <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />

@@ -2,17 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import {
-  Ban,
-  Flag,
-  LifeBuoy,
-  Lock,
-  LogOut,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-  UserRound,
-} from 'lucide-react'
+import { LifeBuoy } from 'lucide-react'
 import { toast } from 'sonner'
 import { useApp } from '@/components/app/app-provider'
 import { AppSidebar } from '@/components/feed/app-sidebar'
@@ -37,44 +27,22 @@ import { siteConfig } from '@/lib/site-config'
 import { formatMemberSince, formatRelativeTime } from '@/lib/utils'
 
 function SettingsSection({
-  icon: Icon,
   title,
-  description,
   children,
 }: {
-  icon: typeof UserRound
   title: string
-  description?: string
   children: React.ReactNode
 }) {
   return (
     <section className="rounded-2xl border border-border bg-background p-5 sm:p-6">
-      <div className="flex items-start gap-3.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface text-primary">
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-base font-bold tracking-tight text-foreground">{title}</h2>
-          {description ? (
-            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-      </div>
+      <h2 className="text-base font-bold tracking-tight text-foreground">{title}</h2>
       <div className="mt-5">{children}</div>
     </section>
   )
 }
 
 export function SettingsScreen() {
-  const {
-    state,
-    profile,
-    settings,
-    updateSettings,
-    unblockUser,
-    resetDemo,
-    signOut,
-  } = useApp()
+  const { state, profile, settings, updateSettings, unblockUser, resetDemo, signOut } = useApp()
   const [resetOpen, setResetOpen] = React.useState(false)
   const [leaveOpen, setLeaveOpen] = React.useState(false)
 
@@ -89,7 +57,7 @@ export function SettingsScreen() {
     },
     { label: 'Years of experience', value: profile?.experience ?? 'Not set' },
     {
-      label: 'Mentorship preference',
+      label: 'Mentorship',
       value: profile ? MENTORSHIP_LABELS[profile.mentorship] : 'Not set',
     },
   ]
@@ -107,81 +75,44 @@ export function SettingsScreen() {
               <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
                 Settings
               </h1>
-              <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
-                Your identity, privacy and what you see in the Zone.
-              </p>
             </header>
 
             <div className="mt-6 flex flex-col gap-4">
-              <SettingsSection
-                icon={UserRound}
-                title="Your identity"
-                description="What the community sees — and what only you see."
-              >
-                <div className="flex items-center gap-4 rounded-2xl bg-surface p-4">
+              <SettingsSection title="Identity">
+                <div className="flex items-center gap-4">
                   <UserAvatar username={username} highlight size="lg" />
-                  <div className="min-w-0">
-                    <p className="truncate text-lg font-extrabold tracking-tight text-foreground">
-                      {username}
-                    </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Menzone Member · shown on your posts, comments and reposts
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5">
-                  <div className="flex items-center gap-2">
-                    <Lock aria-hidden="true" className="size-3.5 text-primary" />
-                    <h3 className="text-sm font-bold text-foreground">Private details</h3>
-                    <span className="ml-auto rounded-full bg-surface px-2.5 py-0.5 text-[0.65rem] font-semibold text-muted-foreground">
-                      Only you
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    These stay on your private profile. They are never attached to your posts,
-                    comments or public profile card.
+                  <p className="truncate text-lg font-extrabold tracking-tight text-foreground">
+                    {username}
                   </p>
-
-                  <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                    {privateRows.map((row) => (
-                      <div key={row.label} className="border-t border-border pt-3">
-                        <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                        <dd className="mt-0.5 text-sm font-semibold text-foreground">
-                          {row.value}
-                        </dd>
-                      </div>
-                    ))}
-                    {profile ? (
-                      <div className="border-t border-border pt-3">
-                        <dt className="text-xs text-muted-foreground">Member since</dt>
-                        <dd className="mt-0.5 text-sm font-semibold text-foreground">
-                          {formatMemberSince(profile.joinedAt)}
-                        </dd>
-                      </div>
-                    ) : null}
-                  </dl>
                 </div>
+
+                <h3 className="mt-6 text-sm font-bold text-foreground">Private details</h3>
+                <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  {privateRows.map((row) => (
+                    <div key={row.label} className="border-t border-border pt-3">
+                      <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                      <dd className="mt-0.5 text-sm font-semibold text-foreground">{row.value}</dd>
+                    </div>
+                  ))}
+                  {profile ? (
+                    <div className="border-t border-border pt-3">
+                      <dt className="text-xs text-muted-foreground">Member since</dt>
+                      <dd className="mt-0.5 text-sm font-semibold text-foreground">
+                        {formatMemberSince(profile.joinedAt)}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
               </SettingsSection>
 
-              <SettingsSection
-                icon={SlidersHorizontal}
-                title="Preferences"
-                description="Small adjustments to how Menzone feels."
-              >
-                <div className="flex items-start justify-between gap-5">
-                  <div>
-                    <label
-                      htmlFor="setting-member-since"
-                      className="text-sm font-bold text-foreground"
-                    >
-                      Show when you joined
-                    </label>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      Adds a small “Since …” note under your username in the sidebar. Your
-                      onboarding details stay private either way.
-                    </p>
-                  </div>
+              <SettingsSection title="Preferences">
+                <div className="flex items-center justify-between gap-5">
+                  <label
+                    htmlFor="setting-member-since"
+                    className="text-sm font-bold text-foreground"
+                  >
+                    Show when you joined
+                  </label>
                   <Switch
                     id="setting-member-since"
                     checked={settings.showMemberSince}
@@ -189,19 +120,13 @@ export function SettingsScreen() {
                   />
                 </div>
 
-                <div className="mt-5 flex items-start justify-between gap-5 border-t border-border pt-5">
-                  <div>
-                    <label
-                      htmlFor="setting-reduce-motion"
-                      className="text-sm font-bold text-foreground"
-                    >
-                      Reduce motion
-                    </label>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      Turns off slide and fade animations across the app. Menzone also respects your
-                      device&apos;s reduced-motion setting automatically.
-                    </p>
-                  </div>
+                <div className="mt-5 flex items-center justify-between gap-5 border-t border-border pt-5">
+                  <label
+                    htmlFor="setting-reduce-motion"
+                    className="text-sm font-bold text-foreground"
+                  >
+                    Reduce motion
+                  </label>
                   <Switch
                     id="setting-reduce-motion"
                     checked={settings.reduceMotion}
@@ -210,11 +135,7 @@ export function SettingsScreen() {
                 </div>
               </SettingsSection>
 
-              <SettingsSection
-                icon={Ban}
-                title="Blocked accounts"
-                description="People whose posts and comments you no longer see. They are never told."
-              >
+              <SettingsSection title="Blocked">
                 {state.blocked.length > 0 ? (
                   <ul className="divide-y divide-border">
                     {state.blocked.map((name) => (
@@ -230,9 +151,7 @@ export function SettingsScreen() {
                           size="sm"
                           onClick={() => {
                             unblockUser(name)
-                            toast.success(`${name} unblocked`, {
-                              description: 'Their posts and comments will appear in your feed again.',
-                            })
+                            toast.success(`${name} unblocked`)
                           }}
                           className="h-9 shrink-0 rounded-full px-4 font-semibold"
                         >
@@ -242,18 +161,11 @@ export function SettingsScreen() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    You haven&apos;t blocked anyone. You can block someone from the three-dot menu on
-                    any post, or from the menu on a comment.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No blocked accounts</p>
                 )}
               </SettingsSection>
 
-              <SettingsSection
-                icon={Flag}
-                title="Your reports"
-                description="Reports you have submitted from this browser."
-              >
+              <SettingsSection title="Reports">
                 {state.reports.length > 0 ? (
                   <ul className="divide-y divide-border">
                     {state.reports.map((report) => (
@@ -275,45 +187,27 @@ export function SettingsScreen() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    You haven&apos;t reported anything. Every post and comment has a report option in
-                    its menu.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No reports</p>
                 )}
-                <p className="mt-4 rounded-xl bg-surface p-3 text-xs leading-relaxed text-muted-foreground">
-                  Reports are stored on this device only. This prototype has no moderation team
-                  connected — a real launch needs an established moderation and escalation process.
-                </p>
               </SettingsSection>
 
-              <SettingsSection
-                icon={ShieldCheck}
-                title="Demo data and session"
-                description="Menzone is a front-end prototype. Everything you see lives in this browser."
-              >
+              <SettingsSection title="Demo data">
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Button
                     variant="outline"
                     onClick={() => setResetOpen(true)}
                     className="h-10 rounded-full px-4 font-semibold"
                   >
-                    <RotateCcw data-icon="inline-start" />
-                    Reset demo data
+                    Reset demo
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => setLeaveOpen(true)}
                     className="h-10 rounded-full border-destructive/30 px-4 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <LogOut data-icon="inline-start" />
                     Leave Menzone
                   </Button>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                  Resetting restores the seeded sample posts and clears anything you posted, liked,
-                  saved, reported or blocked. Leaving removes your generated identity from this
-                  browser and returns you to the landing page.
-                </p>
               </SettingsSection>
 
               <section className="flex items-start gap-3.5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -336,15 +230,13 @@ export function SettingsScreen() {
                     </a>
                     .
                   </p>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                    Menzone is not a substitute for professional mental health support. Read our{' '}
+                  <p className="mt-3 text-xs text-muted-foreground">
                     <Link
                       href="/guidelines#support"
                       className="font-semibold text-primary underline-offset-4 hover:underline"
                     >
-                      support guidance
+                      Support guidance
                     </Link>
-                    .
                   </p>
                 </div>
               </section>
@@ -362,8 +254,7 @@ export function SettingsScreen() {
               Reset demo data?
             </AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed">
-              This restores the seeded sample posts and clears everything you have posted, liked,
-              saved, reported, hidden or blocked. Your identity and preferences are kept.
+              Posts, likes, saves, reports and blocks will be reset. Your identity stays.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -374,13 +265,11 @@ export function SettingsScreen() {
               onClick={() => {
                 resetDemo()
                 setResetOpen(false)
-                toast.success('Demo feed restored', {
-                  description: 'The sample conversations are back to how they started.',
-                })
+                toast.success('Demo reset')
               }}
               className="h-10 rounded-full px-5 font-semibold"
             >
-              Reset demo data
+              Reset demo
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -393,8 +282,7 @@ export function SettingsScreen() {
               Leave Menzone?
             </AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed">
-              Your generated username and private details will be removed from this browser. You
-              will need to set up a new identity to rejoin the Zone.
+              Your identity will be removed from this browser.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -405,15 +293,13 @@ export function SettingsScreen() {
               onClick={() => {
                 signOut()
                 setLeaveOpen(false)
-                toast('You have left the Zone', {
-                  description: 'Your identity was removed from this browser.',
-                })
+                toast('You left Menzone')
                 // Full navigation so the in-app guard cannot bounce back to /join.
                 window.location.href = '/'
               }}
               className="h-10 rounded-full bg-destructive px-5 font-semibold text-white hover:bg-destructive/90"
             >
-              Leave Menzone
+              Leave
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

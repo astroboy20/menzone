@@ -9,11 +9,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <ContentPage
-      kicker="About"
-      title="A place for the things men usually keep to themselves."
-      intro="Menzone is a pseudonymous community where men can speak honestly about their lives. Not a highlight reel, not a performance — a space to say what is actually going on."
-    >
+    <ContentPage title="About">
       <ContentSection title="Why we built Menzone">
         <p>
           Most men have things they do not say out loud: that work feels heavier than it should, that

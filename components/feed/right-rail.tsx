@@ -3,12 +3,8 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Lightbulb } from 'lucide-react'
 import { useApp } from '@/components/app/app-provider'
-import {
-  countComments,
-  trendingDiscussions,
-  trendingTopics,
-} from '@/lib/feed'
-import { CONVERSATION_STARTERS, siteConfig } from '@/lib/site-config'
+import { countComments, trendingDiscussions, trendingTopics } from '@/lib/feed'
+import { CONVERSATION_STARTERS } from '@/lib/site-config'
 import { getTopic } from '@/lib/topics'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +22,7 @@ export function RightRail() {
         <section className="rounded-2xl border border-border bg-background p-5">
           <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
             <Lightbulb aria-hidden="true" className="size-4 text-gold" />
-            Conversation starters
+            Start a post
           </h2>
           <ul className="mt-2 flex flex-col">
             {CONVERSATION_STARTERS.map((prompt, index) => (
@@ -48,10 +44,7 @@ export function RightRail() {
         </section>
 
         <section className="rounded-2xl border border-border bg-background p-5">
-          <h2 className="text-sm font-bold text-foreground">Trending conversations</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Seeded sample data from the demo feed
-          </p>
+          <h2 className="text-sm font-bold text-foreground">Trending</h2>
 
           <ul className="mt-3 flex flex-col gap-4">
             {discussions.map((post) => {
@@ -80,8 +73,7 @@ export function RightRail() {
 
           {topics.length > 0 ? (
             <div className="mt-4 border-t border-border pt-3.5">
-              <p className="editorial-kicker text-muted-foreground">Active topics</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {topics.map(({ topic, replies }) => (
                   <Link
                     key={topic}
@@ -98,26 +90,19 @@ export function RightRail() {
         </section>
 
         <section className="rounded-2xl border border-border bg-surface p-5">
-          <h2 className="text-sm font-bold text-foreground">Menzone community principles</h2>
-          <p className="mt-2 text-sm leading-relaxed text-foreground">
-            &ldquo;{siteConfig.guidelinesSummary}&rdquo;
-          </p>
           <Link
             href="/guidelines"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground transition-colors hover:text-primary"
           >
-            Read the Community Guidelines
+            Community Guidelines
             <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
-          <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-            Going through something urgent?{' '}
-            <Link
-              href="/guidelines#support"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              Find support
-            </Link>
-          </p>
+          <Link
+            href="/guidelines#support"
+            className="mt-3 block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Find support
+          </Link>
         </section>
       </div>
     </aside>

@@ -12,11 +12,7 @@ export const metadata: Metadata = {
 
 export default function GuidelinesPage() {
   return (
-    <ContentPage
-      kicker="Community"
-      title="Community Guidelines"
-      intro="Menzone only works if people feel safe being honest here. These guidelines protect that — for you and for everyone else in the Zone."
-    >
+    <ContentPage title="Community Guidelines">
       <ContentSection title="How we treat each other">
         <ContentList
           items={[

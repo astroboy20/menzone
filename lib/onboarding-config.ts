@@ -1,9 +1,5 @@
 import type { CareerLevel, MentorshipPreference } from '@/lib/types'
 
-/**
- * Eligibility policy has not been finalised. Age is collected as a band, never
- * a date of birth, and stays private. Update this list when the policy is set.
- */
 export const AGE_RANGES = ['18–24', '25–34', '35–44', '45–54', '55–64', '65+'] as const
 
 export const SECTORS = [
@@ -22,26 +18,10 @@ export const SECTORS = [
   'Other',
 ] as const
 
-export const CAREER_LEVELS: {
-  value: CareerLevel
-  label: string
-  description: string
-}[] = [
-  {
-    value: 'intermediate',
-    label: 'Intermediate',
-    description: 'Building a foundation and still finding a footing.',
-  },
-  {
-    value: 'mid',
-    label: 'Mid-level',
-    description: 'Experienced, trusted with real responsibility.',
-  },
-  {
-    value: 'senior',
-    label: 'Senior',
-    description: 'Leading people, projects or both.',
-  },
+export const CAREER_LEVELS: { value: CareerLevel; label: string }[] = [
+  { value: 'intermediate', label: 'Intermediate' },
+  { value: 'mid', label: 'Mid-level' },
+  { value: 'senior', label: 'Senior' },
 ]
 
 export const EXPERIENCE_OPTIONS = [
@@ -53,37 +33,16 @@ export const EXPERIENCE_OPTIONS = [
   '20+ years',
 ] as const
 
-export const MENTORSHIP_OPTIONS: {
-  value: MentorshipPreference
-  label: string
-  description?: string
-}[] = [
-  {
-    value: 'peer',
-    label: 'Peer Mentorship',
-    description: 'For sharing experiences, learning from others and growing together.',
-  },
-  {
-    value: 'strategic',
-    label: 'Strategic Mentorship',
-    description:
-      'For gaining direction, professional insight and guidance from experienced individuals.',
-  },
-  {
-    value: 'both',
-    label: 'Both',
-    description: 'Open to peer conversations and strategic guidance.',
-  },
-  {
-    value: 'none',
-    label: 'Not right now',
-    description: 'Just here to read and take part in the community.',
-  },
+export const MENTORSHIP_OPTIONS: { value: MentorshipPreference; label: string }[] = [
+  { value: 'peer', label: 'Peer mentorship' },
+  { value: 'strategic', label: 'Strategic mentorship' },
+  { value: 'both', label: 'Both' },
+  { value: 'none', label: 'Not right now' },
 ]
 
 export const MENTORSHIP_LABELS: Record<MentorshipPreference, string> = {
-  peer: 'Peer Mentorship',
-  strategic: 'Strategic Mentorship',
+  peer: 'Peer mentorship',
+  strategic: 'Strategic mentorship',
   both: 'Both',
   none: 'Not right now',
 }

@@ -9,12 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <ContentPage
-      kicker="Legal"
-      title="Terms of Use"
-      intro="These terms describe how you may use Menzone. The short version: be honest, be respectful, protect other people’s privacy, and remember this site is a prototype."
-      updated="January 2027"
-    >
+    <ContentPage title="Terms of Use" updated="January 2027">
       <ContentSection title="Using Menzone">
         <ContentList
           items={[

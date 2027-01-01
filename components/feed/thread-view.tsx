@@ -45,38 +45,16 @@ export function ThreadView({ threadId }: { threadId: string }) {
 
             {posts.length > 0 ? (
               <>
-                <header className="mt-5">
-                  <p className="editorial-kicker flex items-center gap-3 text-primary">
-                    <span aria-hidden="true" className="h-px w-7 bg-gold" />
-                    Conversation
-                  </p>
-                  <h1 className="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em] text-balance text-foreground sm:text-3xl">
-                    A thread by {posts[0].author}
-                  </h1>
-                </header>
-
+                <h1 className="sr-only">Thread by {posts[0].author}</h1>
                 <div className="mt-6">
                   <ThreadCard threadId={threadId} posts={posts} showOpenLink={false} />
                 </div>
-
-                <p className="mt-6 rounded-2xl bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
-                  Everyone in this thread is posting under a generated username. Please keep replies
-                  respectful and never share identifying details. See the{' '}
-                  <Link
-                    href="/guidelines"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    Community Guidelines
-                  </Link>
-                  .
-                </p>
               </>
             ) : (
               <div className="mt-6">
                 <EmptyState
                   icon={MessagesSquare}
-                  title="This thread isn't here"
-                  description="It may have been hidden, or the link may be out of date. Head back to the feed to find the conversation."
+                  title="Thread not found"
                   action={
                     <LinkButton href="/feed" className="h-10 rounded-full px-5 font-semibold">
                       Back to the feed

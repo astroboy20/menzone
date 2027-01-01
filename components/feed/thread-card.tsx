@@ -44,19 +44,10 @@ export function ThreadCard({
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-primary">
             <MessagesSquare aria-hidden="true" className="size-3.5" />
-            Thread · {posts.length} connected posts
+            Thread · {posts.length} posts
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {showOpenLink ? (
-              <>
-                <span>
-                  Started by{' '}
-                  <span className="font-bold text-foreground">{first.author}</span> · Anonymous
-                  member
-                </span>
-                <span aria-hidden="true">·</span>
-              </>
-            ) : null}
+            {showOpenLink ? <span className="font-bold text-foreground">{first.author}</span> : null}
             <time dateTime={first.createdAt}>{formatRelativeTime(first.createdAt)}</time>
             <TopicBadge topic={topic} />
           </div>
@@ -99,7 +90,7 @@ export function ThreadCard({
           href={`/threads/${threadId}`}
           className="group mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
-          <span>Open the full thread</span>
+          <span>Open thread</span>
           <ArrowUpRight
             aria-hidden="true"
             className="size-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

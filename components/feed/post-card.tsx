@@ -47,9 +47,8 @@ export function PostCard({
         <UserAvatar username={post.author} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 pt-0.5 text-sm leading-snug font-bold text-foreground">
-              <span className="break-words">{post.author}</span>
-              <span className="font-medium text-muted-foreground"> · Anonymous member</span>
+            <p className="min-w-0 pt-0.5 text-sm font-bold break-words text-foreground">
+              {post.author}
             </p>
             <PostMenu post={post} />
           </div>
@@ -77,15 +76,12 @@ export function PostCard({
         >
           <span className="inline-flex items-center gap-2">
             <MessagesSquare aria-hidden="true" className="size-4 text-primary" />
-            A thread of {thread.total} connected posts
+            Thread · {thread.total} posts
           </span>
-          <span className="inline-flex items-center gap-1 text-primary">
-            Read the thread
-            <ArrowRight
-              aria-hidden="true"
-              className="size-3.5 transition-transform group-hover:translate-x-0.5"
-            />
-          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-3.5 text-primary transition-transform group-hover:translate-x-0.5"
+          />
         </Link>
       ) : null}
 

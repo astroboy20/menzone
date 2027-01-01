@@ -3,15 +3,11 @@ import { SiteFooter } from '@/components/landing/site-footer'
 import { SiteHeader } from '@/components/landing/site-header'
 
 export function ContentPage({
-  kicker,
   title,
-  intro,
   updated,
   children,
 }: {
-  kicker: string
   title: string
-  intro: string
   updated?: string
   children: React.ReactNode
 }) {
@@ -26,14 +22,9 @@ export function ContentPage({
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-14 sm:px-6 lg:py-20">
-          <p className="editorial-kicker flex items-center gap-3 text-primary">
-            <span aria-hidden="true" className="h-px w-7 bg-gold" />
-            {kicker}
-          </p>
-          <h1 className="mt-5 text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance text-foreground sm:text-4xl lg:text-[2.65rem]">
+          <h1 className="text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance text-foreground sm:text-4xl lg:text-[2.65rem]">
             {title}
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-pretty text-muted-foreground">{intro}</p>
           {updated ? (
             <p className="mt-5 text-xs text-muted-foreground">Last updated: {updated}</p>
           ) : null}

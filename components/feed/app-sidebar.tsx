@@ -12,10 +12,10 @@ import { cn, formatMemberSince } from '@/lib/utils'
 export type SidebarActive = 'feed' | 'latest' | 'threads' | 'saved' | 'settings'
 
 const PRIMARY_NAV: { key: SidebarActive; label: string; href: string; icon: typeof Newspaper }[] = [
-  { key: 'feed', label: 'The Feed', href: '/feed', icon: Newspaper },
+  { key: 'feed', label: 'Feed', href: '/feed', icon: Newspaper },
   { key: 'latest', label: 'Latest', href: '/feed?tab=latest', icon: Clock },
   { key: 'threads', label: 'Threads', href: '/feed?view=threads', icon: MessagesSquare },
-  { key: 'saved', label: 'Saved Posts', href: '/feed?view=saved', icon: Bookmark },
+  { key: 'saved', label: 'Saved', href: '/feed?view=saved', icon: Bookmark },
 ]
 
 function NavLink({
@@ -94,7 +94,6 @@ export function AppSidebar({ active }: { active: SidebarActive }) {
           <UserAvatar username={username} highlight />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold leading-tight text-foreground">{username}</p>
-            <p className="text-xs text-muted-foreground">Menzone Member</p>
             {settings.showMemberSince && profile ? (
               <p className="mt-0.5 text-[0.7rem] text-muted-foreground">
                 Since {formatMemberSince(profile.joinedAt)}

@@ -12,27 +12,27 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Menzone — A space to say it.',
+    default: 'Menzone',
     template: '%s · Menzone',
   },
   description:
-    'Menzone is a pseudonymous community where men can talk honestly about life, work, relationships, money and everything in between — without their real name attached.',
+    'A pseudonymous community where men talk honestly about life, work, relationships and money — without their real name attached.',
   applicationName: 'Menzone',
-  keywords: ['anonymous community', 'men', 'mentorship', 'peer support', 'honest conversations'],
+  keywords: ['men', 'community', 'peer support'],
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
   openGraph: {
-    title: 'Menzone — A space to say it.',
+    title: 'Menzone',
     description:
-      'Some things are easier to say when nobody knows your name. Join honest conversations with other men under a generated username.',
+      'Some things are easier to say when nobody knows your name.',
     siteName: 'Menzone',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Menzone — A space to say it.',
-    description: 'A pseudonymous space for men to say what they usually keep to themselves.',
+    title: 'Menzone',
+    description: 'Some things are easier to say when nobody knows your name.',
   },
 }
 

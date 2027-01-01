@@ -10,16 +10,14 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
 
 const NAV_LINKS = [
+  { label: 'Topics', href: '/#topics' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Community', href: '/#community' },
-  { label: 'Mentorship', href: '/#mentorship' },
 ]
 
 export function SiteHeader() {
@@ -43,17 +41,9 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/join"
-            className="rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
-          >
-            Sign in
-          </Link>
-          <LinkButton href="/join" className="h-10 rounded-full px-5 text-sm font-semibold">
-            Join Menzone
-          </LinkButton>
-        </div>
+        <LinkButton href="/join" className="hidden h-10 rounded-full px-5 text-sm font-semibold md:inline-flex">
+          Join Menzone
+        </LinkButton>
 
         <Sheet>
           <SheetTrigger
@@ -71,7 +61,6 @@ export function SiteHeader() {
                   <span className="text-lg font-extrabold tracking-tight">Menzone</span>
                 </span>
               </SheetTitle>
-              <SheetDescription>Some things are easier to say when nobody knows your name.</SheetDescription>
             </SheetHeader>
             <nav aria-label="Mobile" className="flex flex-col p-3">
               {NAV_LINKS.map((link) => (
@@ -87,16 +76,6 @@ export function SiteHeader() {
                   {link.label}
                 </SheetClose>
               ))}
-              <SheetClose
-                render={
-                  <Link
-                    href="/join"
-                    className="rounded-xl px-4 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-surface"
-                  />
-                }
-              >
-                Sign in
-              </SheetClose>
             </nav>
             <div className="mt-auto border-t border-border p-5">
               <SheetClose

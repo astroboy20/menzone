@@ -32,8 +32,7 @@ export function ConfirmBlockDialog({
             Block {username}?
           </AlertDialogTitle>
           <AlertDialogDescription className="leading-relaxed">
-            You will no longer see posts or comments from {username} in your feed. They are not told
-            that you blocked them, and you can unblock them at any time from Settings.
+            You won&apos;t see their posts or comments.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -42,9 +41,7 @@ export function ConfirmBlockDialog({
             onClick={() => {
               blockUser(username)
               onOpenChange(false)
-              toast.success(`${username} is blocked`, {
-                description: 'Their posts and comments are hidden from your feed.',
-              })
+              toast.success(`${username} blocked`)
             }}
             className="h-10 rounded-full bg-destructive px-5 font-semibold text-white hover:bg-destructive/90"
           >

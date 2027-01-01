@@ -26,7 +26,7 @@ export function PostMenu({ post }: { post: Post }) {
   async function handleCopy() {
     const ok = await copyToClipboard(postShareUrl(post))
     if (ok) {
-      toast.success('Link copied', { description: 'The post link is on your clipboard.' })
+      toast.success('Link copied')
     } else {
       toast.error('Could not copy the link')
     }
@@ -52,11 +52,7 @@ export function PostMenu({ post }: { post: Post }) {
             <DropdownMenuItem
               onClick={() => {
                 toggleBookmark(post.id)
-                toast.success(post.savedByMe ? 'Removed from saved posts' : 'Saved for later', {
-                  description: post.savedByMe
-                    ? 'It is no longer in your saved list.'
-                    : 'Find it any time under Saved Posts.',
-                })
+                toast.success(post.savedByMe ? 'Removed from saved' : 'Saved')
               }}
             >
               {post.savedByMe ? <BookmarkCheck /> : <Bookmark />}
@@ -65,9 +61,7 @@ export function PostMenu({ post }: { post: Post }) {
             <DropdownMenuItem
               onClick={() => {
                 hidePost(post.id)
-                toast('Post hidden', {
-                  description: 'It has been removed from your feed. Reset demo data in Settings to bring it back.',
-                })
+                toast('Post hidden')
               }}
             >
               <EyeOff />

@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, Lock, Plus, X } from 'lucide-react'
+import { AlertCircle, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useApp, type ComposerSeed } from '@/components/app/app-provider'
 import { UserAvatar } from '@/components/feed/user-avatar'
@@ -57,11 +57,11 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
     return () => window.clearTimeout(timer)
   }, [])
 
-  const bodyError = attempted && !body.trim() ? 'Write something before sharing.' : ''
-  const topicError = attempted && !topic ? 'Choose a topic for your post.' : ''
+  const bodyError = attempted && !body.trim() ? 'Write something.' : ''
+  const topicError = attempted && !topic ? 'Choose a topic.' : ''
   const threadError =
     attempted && isThread && parts.every((part) => !part.trim())
-      ? 'Add at least one more post, or switch off “Create a thread”.'
+      ? 'Add at least one more post.'
       : ''
 
   function addPart() {
@@ -94,11 +94,7 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
     })
 
     const isRealThread = extraParts.length > 0
-    toast.success(isRealThread ? 'Thread shared with the Zone' : 'Post shared with the Zone', {
-      description: isRealThread
-        ? `${extraParts.length + 1} connected posts are now live under your username.`
-        : 'It appears at the top of Latest.',
-    })
+    toast.success(isRealThread ? 'Thread posted' : 'Post posted')
     onClose()
 
     if (result.threadId) {
@@ -110,21 +106,13 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-3.5 py-2.5">
-        <span className="inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <UserAvatar username={username} size="xs" highlight />
-          <span className="truncate">
-            Posting as <span className="font-bold text-primary">{username}</span>
-          </span>
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-[0.7rem] font-semibold text-muted-foreground">
-          <Lock aria-hidden="true" className="size-3 text-primary" />
-          Anonymous
-        </span>
+      <div className="flex items-center gap-2.5">
+        <UserAvatar username={username} size="xs" highlight />
+        <span className="truncate text-sm font-bold text-primary">{username}</span>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="composer-body" className="text-sm font-bold text-foreground">
+        <label htmlFor="composer-body" className="sr-only">
           What&apos;s on your mind?
         </label>
         <Textarea
@@ -132,7 +120,7 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
           ref={bodyRef}
           value={body}
           onChange={(event) => setBody(event.target.value.slice(0, MAX_LENGTH))}
-          placeholder="What has been on your mind lately?"
+          placeholder="What's on your mind?"
           rows={5}
           aria-invalid={Boolean(bodyError) || undefined}
           aria-describedby={bodyError ? 'composer-body-error' : undefined}
@@ -165,7 +153,7 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
             )}
           >
             <span className={cn('flex-1 truncate text-sm', !topic && 'font-normal text-muted-foreground')}>
-              {TOPICS.find((item) => item.id === topic)?.label ?? 'Choose a topic'}
+              {TOPICS.find((item) => item.id === topic)?.label ?? 'Select…'}
             </span>
           </SelectTrigger>
           <SelectContent>
@@ -187,14 +175,9 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-3.5">
-        <div>
-          <label htmlFor="composer-thread" className="block text-sm font-bold text-foreground">
-            Create a thread
-          </label>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Connect several posts into one longer thought.
-          </p>
-        </div>
+        <label htmlFor="composer-thread" className="text-sm font-bold text-foreground">
+          Create a thread
+        </label>
         <Switch id="composer-thread" checked={isThread} onCheckedChange={setIsThread} />
       </div>
 
@@ -257,22 +240,19 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
         </div>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          Your private details are never attached to a post.
-        </p>
+      <div className="flex border-t border-border pt-4">
         <Button
           type="submit"
           disabled={submitting}
-          className="h-11 w-full rounded-full px-5 text-sm font-semibold sm:w-auto"
+          className="ml-auto h-11 w-full rounded-full px-5 text-sm font-semibold sm:w-auto"
         >
           {submitting ? (
             <>
               <Spinner data-icon="inline-start" />
-              Sharing…
+              Posting…
             </>
           ) : (
-            'Share with the Zone'
+            'Post'
           )}
         </Button>
       </div>
@@ -290,8 +270,7 @@ export function PostComposer({
   seed: ComposerSeed | null
 }) {
   const isMobile = useIsMobile()
-  const title = 'Start a conversation'
-  const description = 'Whatever it is, someone here has probably felt it too.'
+  const title = 'New post'
 
   if (isMobile) {
     return (
@@ -299,7 +278,7 @@ export function PostComposer({
         <DrawerContent className="max-h-[92dvh]">
           <DrawerHeader className="px-5 pt-2 text-left">
             <DrawerTitle className="text-lg font-extrabold tracking-tight">{title}</DrawerTitle>
-            <DrawerDescription>{description}</DrawerDescription>
+            <DrawerDescription className="sr-only">Write a post or thread</DrawerDescription>
           </DrawerHeader>
           <div className="zone-scroll overflow-y-auto px-5 pb-8">
             <ComposerFields seed={seed} onClose={() => onOpenChange(false)} />
@@ -314,7 +293,7 @@ export function PostComposer({
       <DialogContent className="zone-scroll max-h-[90dvh] overflow-y-auto sm:max-w-lg sm:p-6">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold tracking-tight">{title}</DialogTitle>
-          <DialogDescription className="leading-relaxed">{description}</DialogDescription>
+          <DialogDescription className="sr-only">Write a post or thread</DialogDescription>
         </DialogHeader>
         <ComposerFields seed={seed} onClose={() => onOpenChange(false)} />
       </DialogContent>

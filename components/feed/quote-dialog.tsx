@@ -41,10 +41,9 @@ export function QuoteDialog({
     if (!trimmed) return
     quoteRepost(post.id, trimmed)
     onOpenChange(false)
-    toast.success('Quote repost shared', { description: 'Your thoughts now sit above the original post.' })
+    toast.success('Quote reposted')
   }
 
-  const remaining = MAX_LENGTH - quote.length
   const topic = getTopic(post.topic)
 
   return (
@@ -52,9 +51,7 @@ export function QuoteDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold tracking-tight">Quote repost</DialogTitle>
-          <DialogDescription className="leading-relaxed">
-            Add your own perspective, then share the original post underneath it.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Add your thoughts above this post</DialogDescription>
         </DialogHeader>
 
         <div className="flex gap-3">
@@ -78,13 +75,7 @@ export function QuoteDialog({
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground">{post.body}</p>
         </div>
 
-        <DialogFooter showCloseButton={false} className="sm:items-center">
-          <span
-            aria-live="polite"
-            className="mr-auto hidden text-xs text-muted-foreground sm:block"
-          >
-            {remaining} characters left
-          </span>
+        <DialogFooter showCloseButton={false}>
           <DialogClose render={<Button variant="outline" className="h-10 rounded-full px-4" />}>
             Cancel
           </DialogClose>
@@ -93,7 +84,7 @@ export function QuoteDialog({
             disabled={!quote.trim()}
             className="h-10 rounded-full px-5 font-semibold"
           >
-            Share quote
+            Post
           </Button>
         </DialogFooter>
       </DialogContent>

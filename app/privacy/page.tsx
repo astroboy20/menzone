@@ -10,12 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <ContentPage
-      kicker="Privacy"
-      title="Privacy, explained plainly."
-      intro="Menzone asks for very little, and most of what you tell us is never shown to anyone. This page explains what is public, what stays private and how the prototype handles information today."
-      updated="January 2027"
-    >
+    <ContentPage title="Privacy Policy" updated="January 2027">
       <ContentSection title="What Menzone asks for">
         <p>When you join, Menzone collects:</p>
         <ContentList
@@ -35,7 +30,7 @@ export default function PrivacyPage() {
       <ContentSection title="What is public">
         <ContentList
           items={[
-            'Your generated username, shown as “Anonymous member” on your posts, comments and reposts.',
+            'Your generated username, shown on your posts, comments and reposts.',
             'The posts, comments, threads and reposts you choose to share.',
             'The topic you attach to a post, and when it was posted.',
           ]}

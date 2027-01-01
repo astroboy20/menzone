@@ -101,11 +101,7 @@ export function InteractionBar({
             <DropdownMenuItem
               onClick={() => {
                 const added = toggleRepost(post.id)
-                toast.success(added ? 'Reposted to the Zone' : 'Repost removed', {
-                  description: added
-                    ? 'Your repost appears in the feed under your username.'
-                    : 'The original post stays where it was.',
-                })
+                toast.success(added ? 'Reposted' : 'Repost removed')
               }}
             >
               <Repeat2 />
