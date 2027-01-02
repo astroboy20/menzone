@@ -22,6 +22,27 @@ export function normalizeAccessCode(input: string): string {
   return input.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
 }
 
+/**
+ * Synthetic auth emails need a domain that resolves in DNS: Supabase Auth
+ * validates the address before signup and rejects known-unreachable domains
+ * (email_address_invalid). Deriving the domain from the project URL keeps it
+ * synthetic while staying resolvable.
+ */
+function authEmailDomain(): string {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').hostname
+    const ref = host.split('.')[0]
+    if (ref) return `${ref}.supabase.co`
+  } catch {
+    // fall through to the resolvable default
+  }
+  return 'supabase.co'
+}
+
 export function usernameToEmail(username: string): string {
-  return `${username.trim().toLowerCase()}@users.menzone.app`
+  const localPart = username
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '-')
+  return `${localPart}@${authEmailDomain()}`
 }

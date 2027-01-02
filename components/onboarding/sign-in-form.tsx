@@ -12,15 +12,17 @@ import { Spinner } from '@/components/ui/spinner'
 
 export function SignInForm() {
   const router = useRouter()
-  const { signIn, hydrated, profile } = useApp()
+  const { signIn, hydrated, authPending, profile } = useApp()
   const [username, setUsername] = React.useState('')
   const [accessCode, setAccessCode] = React.useState('')
   const [error, setError] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
 
   React.useEffect(() => {
-    if (hydrated && profile) router.replace('/feed')
-  }, [hydrated, profile, router])
+    // Wait for authPending too: right after signup or sign-in, the profile is
+    // still settling, and redirecting early is what caused the page bounce.
+    if (hydrated && !authPending && profile) router.replace('/feed')
+  }, [hydrated, authPending, profile, router])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

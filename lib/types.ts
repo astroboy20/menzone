@@ -11,7 +11,7 @@ export type TopicId =
   | 'frustrations'
   | 'other'
 
-export type CareerLevel = 'intermediate' | 'mid' | 'senior'
+export type CareerLevel = 'beginner' | 'mid' | 'senior'
 export type MentorshipPreference = 'peer' | 'strategic' | 'both' | 'none'
 
 /**

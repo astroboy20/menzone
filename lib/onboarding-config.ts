@@ -19,7 +19,7 @@ export const SECTORS = [
 ] as const
 
 export const CAREER_LEVELS: { value: CareerLevel; label: string }[] = [
-  { value: 'intermediate', label: 'Intermediate' },
+  { value: 'beginner', label: 'Beginner' },
   { value: 'mid', label: 'Mid-level' },
   { value: 'senior', label: 'Senior' },
 ]
@@ -48,7 +48,7 @@ export const MENTORSHIP_LABELS: Record<MentorshipPreference, string> = {
 }
 
 export const CAREER_LEVEL_LABELS: Record<CareerLevel, string> = {
-  intermediate: 'Intermediate',
+  beginner: 'Beginner',
   mid: 'Mid-level',
   senior: 'Senior',
 }

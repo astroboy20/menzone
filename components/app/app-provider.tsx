@@ -36,12 +36,17 @@ export type { ComposerSeed }
 interface AppContextValue {
   state: AppState
   hydrated: boolean
+  /** True once a Supabase session exists, before/after the profile loads. */
+  hasSession: boolean
+  /** True while a registration or sign-in is finishing its data setup. */
+  authPending: boolean
   profile: AnonymousProfile | null
   settings: AppState['settings']
   composerOpen: boolean
   composerSeed: ComposerSeed | null
   openComposer: (seed?: ComposerSeed) => void
   closeComposer: () => void
+  retryProfile: () => void
   registerAccount: (profile: AnonymousProfile, accessCode: string) => Promise<void>
   signIn: (username: string, accessCode: string) => Promise<void>
   signOut: () => Promise<void>
@@ -85,6 +90,8 @@ function AppProviderInner({ children }: { children: React.ReactNode }) {
   const [blockUserMutation] = supabaseApi.useBlockUserMutation()
   const [unblockUserMutation] = supabaseApi.useUnblockUserMutation()
   const [reportContentMutation] = supabaseApi.useReportContentMutation()
+
+  const [authPending, setAuthPending] = React.useState(false)
 
   React.useEffect(() => {
     if (!supabase) {
@@ -141,62 +148,118 @@ function AppProviderInner({ children }: { children: React.ReactNode }) {
 
   const hydrated = authReady && (!userId || profileQuery.isSuccess || profileQuery.isError)
 
+  // A session whose profile row fails to load once gets a single retry:
+  // transient errors must never bounce the user to the sign-in page.
+  const profileRetryRef = React.useRef(false)
+  React.useEffect(() => {
+    if (!userId || !profileRetryRef.current) return
+    if (profileQuery.isError || (profileQuery.isSuccess && !profileQuery.data)) {
+      profileRetryRef.current = false
+      void profileQuery.refetch()
+    }
+  }, [userId, profileQuery])
+
+  const retryProfile = React.useCallback(() => {
+    profileRetryRef.current = true
+    void profileQuery.refetch()
+  }, [profileQuery])
+
+  const registerAccountInner = async (nextProfile: AnonymousProfile, accessCode: string) => {
+    // Register through the server route, which uses the Auth admin API:
+    // the user is created fully confirmed, so no confirmation email is
+    // ever sent and the hosted signup rate limit cannot be hit.
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: usernameToEmail(nextProfile.username),
+        password: accessCode,
+      }),
+    })
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null
+      throw new Error(payload?.error ?? 'Could not create your account. Try again.')
+    }
+    const { id: authId } = (await response.json()) as { id: string | null }
+    if (!authId) throw new Error('Could not create your account. Try again.')
+
+    const client = requireSupabase()
+    const { error: signInError } = await client.auth.signInWithPassword({
+      email: usernameToEmail(nextProfile.username),
+      password: accessCode,
+    })
+    if (signInError) throw new Error('Could not create your account. Try again.')
+
+    const { data: inserted, error: profileError } = await client
+      .from('profiles')
+      .insert({ username: nextProfile.username, auth_id: authId })
+      .select('id,created_at')
+      .single()
+    if (profileError) {
+      // Leave no half-registered session behind: sign the abandoned auth
+      // user out so in-app guards cannot ping-pong between routes.
+      await client.auth.signOut()
+      throw new Error(profileError.message)
+    }
+
+    const { error: detailsError } = await client.from('profile_details').insert({
+      profile_id: inserted.id,
+      age_range: nextProfile.ageRange,
+      sector: nextProfile.sector,
+      career_level: nextProfile.careerLevel,
+      experience: nextProfile.experience,
+      mentorship: nextProfile.mentorship,
+    })
+    if (detailsError) {
+      await client.from('profiles').delete().eq('id', inserted.id)
+      // Leave no half-registered session behind: an auth user with no
+      // profile row would make the route guards fight each other.
+      await client.auth.signOut()
+      throw new Error(detailsError.message)
+    }
+    dispatch(setSession(authId))
+    dispatch(setProfile({ ...nextProfile, joinedAt: inserted.created_at }))
+  }
+
+  const signInInner = async (username: string, accessCode: string) => {
+    const client = requireSupabase()
+    const { error } = await client.auth.signInWithPassword({
+      email: usernameToEmail(username),
+      password: normalizeAccessCode(accessCode),
+    })
+    if (error) throw new Error('Incorrect username or access code.')
+  }
+
   const value: AppContextValue = React.useMemo(
     () => ({
       state,
       hydrated,
+      hasSession: Boolean(userId),
+      authPending,
       profile,
       settings,
       composerOpen,
       composerSeed,
       openComposer: (seed) => dispatch(openComposerAction(seed ?? null)),
       closeComposer: () => dispatch(closeComposerAction()),
+      retryProfile,
 
       registerAccount: async (nextProfile, accessCode) => {
-        const client = requireSupabase()
-        const { data, error } = await client.auth.signUp({
-          email: usernameToEmail(nextProfile.username),
-          password: accessCode,
-        })
-        if (error) throw new Error(error.message)
-        if (!data.user) throw new Error('Could not create your account. Try again.')
-        if (!data.session) {
-          throw new Error(
-            'Account created without a session — disable email confirmation in Supabase Auth settings, then try again.'
-          )
+        setAuthPending(true)
+        try {
+          await registerAccountInner(nextProfile, accessCode)
+        } finally {
+          setAuthPending(false)
         }
-        const { data: inserted, error: profileError } = await client
-          .from('profiles')
-          .insert({ username: nextProfile.username, auth_id: data.user.id })
-          .select('id,created_at')
-          .single()
-        if (profileError) throw new Error(profileError.message)
-
-        const { error: detailsError } = await client.from('profile_details').insert({
-          profile_id: inserted.id,
-          age_range: nextProfile.ageRange,
-          sector: nextProfile.sector,
-          career_level: nextProfile.careerLevel,
-          experience: nextProfile.experience,
-          mentorship: nextProfile.mentorship,
-        })
-        if (detailsError) {
-          await client.from('profiles').delete().eq('id', inserted.id)
-          throw new Error(detailsError.message)
-        }
-        dispatch(
-          setSession(data.user.id)
-        )
-        dispatch(setProfile({ ...nextProfile, joinedAt: inserted.created_at }))
       },
 
       signIn: async (username, accessCode) => {
-        const client = requireSupabase()
-        const { error } = await client.auth.signInWithPassword({
-          email: usernameToEmail(username),
-          password: normalizeAccessCode(accessCode),
-        })
-        if (error) throw new Error('Incorrect username or access code.')
+        setAuthPending(true)
+        try {
+          await signInInner(username, accessCode)
+        } finally {
+          setAuthPending(false)
+        }
       },
 
       signOut: async () => {
@@ -326,11 +389,13 @@ function AppProviderInner({ children }: { children: React.ReactNode }) {
     [
       state,
       hydrated,
+      authPending,
       profile,
       settings,
       composerOpen,
       composerSeed,
       dispatch,
+      retryProfile,
       postsQuery.data,
       commentsQuery.data,
       repostsQuery.data,

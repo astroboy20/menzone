@@ -28,13 +28,39 @@ function ShellFrame({
   children: React.ReactNode
   requireProfile: boolean
 }) {
-  const { hydrated, profile, settings } = useApp()
+  const { hydrated, hasSession, profile, authPending, retryProfile, settings } = useApp()
   const router = useRouter()
-  const blocked = requireProfile && hydrated && !profile
+
+  // Redirect only on a definitive sign-out: a session exists but the profile
+  // row is missing or temporarily unreadable. Redirecting in that window is
+  // what made the feed and sign-in pages bounce back and forth.
+  const blocked =
+    requireProfile && hydrated && !authPending && !profile && !hasSession
+  const profileMissing = requireProfile && hydrated && hasSession && !profile
 
   React.useEffect(() => {
     if (blocked) router.replace('/signin')
   }, [blocked, router])
+
+  if (requireProfile && hydrated && profileMissing) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background px-6 text-center">
+        <MenzoneLogo />
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm text-muted-foreground">
+            Your account was created, but we could not load your profile.
+          </p>
+          <button
+            type="button"
+            onClick={retryProfile}
+            className="rounded-full border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>

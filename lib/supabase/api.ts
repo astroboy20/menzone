@@ -100,7 +100,7 @@ export const supabaseApi = createApi({
             joinedAt: profile.created_at,
             ageRange: details?.age_range ?? '',
             sector: details?.sector ?? '',
-            careerLevel: details?.career_level ?? 'intermediate',
+            careerLevel: details?.career_level ?? 'beginner',
             experience: details?.experience ?? '',
             mentorship: details?.mentorship ?? 'none',
           },

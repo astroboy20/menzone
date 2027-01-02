@@ -1,8 +1,8 @@
 -- Menzone schema. Run once in the Supabase SQL editor.
--- Setup also required in the dashboard:
---   Authentication > Providers > Email: turn OFF "Confirm email"
---   (accounts use a synthetic email derived from the username; the access
---   code generated at registration is the password).
+-- Registration goes through the app's /api/register route using the Auth
+-- admin API (service-role key, server-only): accounts are created fully
+-- confirmed, so no confirmation emails are ever sent. The access code
+-- generated at registration is the password.
 
 create extension if not exists pgcrypto;
 
@@ -18,7 +18,7 @@ create table if not exists public.profile_details (
   profile_id uuid primary key references public.profiles (id) on delete cascade,
   age_range text not null,
   sector text not null,
-  career_level text not null check (career_level in ('intermediate', 'mid', 'senior')),
+  career_level text not null check (career_level in ('beginner', 'mid', 'senior')),
   experience text not null,
   mentorship text not null check (mentorship in ('peer', 'strategic', 'both', 'none'))
 );
