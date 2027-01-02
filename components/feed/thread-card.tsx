@@ -46,9 +46,13 @@ export function ThreadCard({
             <MessagesSquare aria-hidden="true" className="size-3.5" />
             Thread · {posts.length} posts
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {showOpenLink ? <span className="font-bold text-foreground">{first.author}</span> : null}
-            <time dateTime={first.createdAt}>{formatRelativeTime(first.createdAt)}</time>
+          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+            {showOpenLink ? (
+              <span className="min-w-0 truncate font-bold text-foreground">{first.author}</span>
+            ) : null}
+            <time dateTime={first.createdAt} className="shrink-0">
+              {formatRelativeTime(first.createdAt)}
+            </time>
             <TopicBadge topic={topic} />
           </div>
         </div>
@@ -71,13 +75,15 @@ export function ThreadCard({
             <UserAvatar username={post.author} size="md" className="relative z-10" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="text-sm font-bold text-foreground">{post.author}</span>
-                <span>{formatRelativeTime(post.createdAt)}</span>
-                <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-[0.65rem] font-semibold">
+                <span className="min-w-0 truncate text-sm font-bold text-foreground">
+                  {post.author}
+                </span>
+                <span className="shrink-0">{formatRelativeTime(post.createdAt)}</span>
+                <span className="ml-auto shrink-0 rounded-full bg-surface px-2 py-0.5 text-[0.65rem] font-semibold">
                   {index + 1} / {posts.length}
                 </span>
               </div>
-              <p className="mt-1.5 text-[0.975rem] leading-relaxed whitespace-pre-wrap text-pretty text-foreground">
+              <p className="mt-1.5 text-[0.975rem] leading-relaxed break-words whitespace-pre-wrap text-pretty text-foreground">
                 {post.body}
               </p>
             </div>

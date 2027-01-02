@@ -41,9 +41,26 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <LinkButton href="/join" className="hidden h-10 rounded-full px-5 text-sm font-semibold md:inline-flex">
-          Join Menzone
-        </LinkButton>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/signin"
+            className="hidden rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary md:block"
+          >
+            Sign in
+          </Link>
+          <LinkButton
+            href="/join"
+            className="h-9 rounded-full px-4 text-sm font-semibold md:hidden"
+          >
+            Join
+          </LinkButton>
+          <LinkButton
+            href="/join"
+            className="hidden h-10 rounded-full px-5 text-sm font-semibold md:inline-flex"
+          >
+            Join Menzone
+          </LinkButton>
+        </div>
 
         <Sheet>
           <SheetTrigger
@@ -76,6 +93,16 @@ export function SiteHeader() {
                   {link.label}
                 </SheetClose>
               ))}
+              <SheetClose
+                render={
+                  <Link
+                    href="/signin"
+                    className="rounded-xl px-4 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-surface"
+                  />
+                }
+              >
+                Sign in
+              </SheetClose>
             </nav>
             <div className="mt-auto border-t border-border p-5">
               <SheetClose

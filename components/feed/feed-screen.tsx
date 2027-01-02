@@ -77,13 +77,13 @@ export function FeedScreen({
                 >
                   <TabsList
                     variant="line"
-                    className="h-auto w-full justify-start gap-7 rounded-none border-b border-border p-0"
+                    className="h-auto w-full justify-start gap-5 rounded-none border-b border-border p-0 sm:gap-7"
                   >
                     {TABS.map((item) => (
                       <TabsTrigger
                         key={item.value}
                         value={item.value}
-                        className="h-auto flex-none rounded-none px-0 pt-1 pb-3 text-sm font-semibold text-muted-foreground after:-bottom-px after:h-[2px] after:bg-primary hover:text-foreground data-active:text-foreground"
+                        className="h-auto flex-none rounded-none px-0 pt-1 pb-3 text-[0.85rem] font-semibold whitespace-nowrap text-muted-foreground after:-bottom-px after:h-[2px] after:bg-primary hover:text-foreground data-active:text-foreground sm:text-sm"
                       >
                         {item.label}
                       </TabsTrigger>
@@ -116,7 +116,7 @@ export function FeedScreen({
                     <button
                       type="button"
                       onClick={() => openComposer({ topic: topic === 'all' ? undefined : topic })}
-                      className="h-11 flex-1 rounded-full bg-surface px-4 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                      className="h-11 min-w-0 flex-1 truncate rounded-full bg-surface px-4 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
                     >
                       What&apos;s on your mind?
                     </button>

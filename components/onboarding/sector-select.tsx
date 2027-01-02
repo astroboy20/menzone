@@ -49,7 +49,7 @@ export function SectorSelect({
           />
         }
       >
-        <span className={cn('truncate', !value && 'font-normal text-muted-foreground')}>
+        <span className={cn('min-w-0 truncate', !value && 'font-normal text-muted-foreground')}>
           {value || 'Select…'}
         </span>
         <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />

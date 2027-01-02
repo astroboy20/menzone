@@ -5,7 +5,7 @@ import { ContentList, ContentPage, ContentSection } from '@/components/legal/con
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'A plain-language explanation of what Menzone keeps public, what stays private, and what this prototype stores in your browser.',
+    'A plain-language explanation of what Menzone keeps public and what stays private.',
 }
 
 export default function PrivacyPage() {
@@ -46,16 +46,11 @@ export default function PrivacyPage() {
         </p>
       </ContentSection>
 
-      <ContentSection title="Where information lives in this prototype">
+      <ContentSection title="Where information lives">
         <p>
-          This site is a working front-end prototype. There is no server-side account, no database
-          and no publishing pipeline. Your generated identity, preferences and anything you do in
-          the Zone are stored only in your browser&apos;s local storage on this device. Nothing is
-          transmitted to Menzone.
-        </p>
-        <p>
-          You can remove it at any time: choose “Leave Menzone” or “Reset demo data” in Settings, or
-          clear this site&apos;s data in your browser settings.
+          Your account, posts, comments and interactions are stored in Menzone&apos;s Supabase
+          database. Sign-in uses only your generated username and access code — no real name or
+          email address is collected.
         </p>
       </ContentSection>
 
@@ -71,8 +66,8 @@ export default function PrivacyPage() {
 
       <ContentSection title="Safety and moderation">
         <p>
-          You can report posts and comments and block members at any time. In this prototype,
-          reports are stored on your device and are not sent to a moderation team. Menzone is not a
+          You can report posts and comments and block members at any time. Reports are saved to
+          your account; a moderation team reviews them as the service grows. Menzone is not a
           substitute for professional mental health support and does not provide 24/7 monitoring.
           See the{' '}
           <Link href="/guidelines#support" className="font-semibold text-primary underline-offset-4 hover:underline">

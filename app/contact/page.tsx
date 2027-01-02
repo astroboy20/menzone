@@ -28,8 +28,7 @@ export default function ContactPage() {
 
       <ContentSection title="Safety, moderation and privacy">
         <p>
-          In the prototype, you can report posts and comments or block members directly in the app.
-          Reports are stored on your device only. Read the{' '}
+          You can report posts and comments or block members directly in the app. Read the{' '}
           <Link href="/guidelines" className="font-semibold text-primary underline-offset-4 hover:underline">
             Community Guidelines
           </Link>{' '}

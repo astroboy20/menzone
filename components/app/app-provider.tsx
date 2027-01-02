@@ -1,289 +1,364 @@
 'use client'
 
 import * as React from 'react'
-import { createSeedState } from '@/lib/mock-data'
+import { Provider, useDispatch, useSelector } from 'react-redux'
+import { toast } from 'sonner'
+import { makeStore, type AppDispatch, type RootState } from '@/lib/store'
+import {
+  closeComposer as closeComposerAction,
+  openComposer as openComposerAction,
+  setProfile,
+  setSession,
+  setSettings,
+} from '@/lib/store/app-slice'
+import type { ComposerSeed } from '@/lib/store/types'
+import {
+  buildCommentTree,
+  supabaseApi,
+  useGetCommentsQuery,
+  useGetMyBlocksQuery,
+  useGetMyReportsQuery,
+  useGetPostsQuery,
+  useGetProfileByAuthIdQuery,
+  useGetRepostsQuery,
+} from '@/lib/supabase/api'
+import { normalizeAccessCode, usernameToEmail } from '@/lib/access-code'
+import { requireSupabase, supabase } from '@/lib/supabase/client'
 import type {
   AnonymousProfile,
-  AppSettings,
   AppState,
-  Comment,
   NewPostInput,
-  Post,
   Report,
-  TopicId,
 } from '@/lib/types'
-import { createId } from '@/lib/utils'
 
-const STORAGE_KEY = 'menzone:prototype:v1'
-
-export interface ComposerSeed {
-  draft?: string
-  topic?: TopicId
-}
+export type { ComposerSeed }
 
 interface AppContextValue {
   state: AppState
   hydrated: boolean
   profile: AnonymousProfile | null
-  settings: AppSettings
+  settings: AppState['settings']
   composerOpen: boolean
   composerSeed: ComposerSeed | null
   openComposer: (seed?: ComposerSeed) => void
   closeComposer: () => void
-  completeOnboarding: (profile: AnonymousProfile) => void
-  publishPost: (input: NewPostInput) => { postId: string; threadId?: string }
+  registerAccount: (profile: AnonymousProfile, accessCode: string) => Promise<void>
+  signIn: (username: string, accessCode: string) => Promise<void>
+  signOut: () => Promise<void>
+  publishPost: (input: NewPostInput) => Promise<{ postId: string; threadId?: string }>
   toggleLike: (postId: string) => void
   toggleCommentLike: (postId: string, commentId: string) => void
   addComment: (postId: string, body: string, parentCommentId?: string) => void
   toggleBookmark: (postId: string) => void
   hidePost: (postId: string) => void
-  toggleRepost: (postId: string) => boolean
+  toggleRepost: (postId: string) => Promise<boolean>
   quoteRepost: (postId: string, quote: string) => void
   blockUser: (username: string) => void
   unblockUser: (username: string) => void
   reportContent: (report: Omit<Report, 'id' | 'createdAt'>) => void
-  updateSettings: (patch: Partial<AppSettings>) => void
-  resetDemo: () => void
-  signOut: () => void
+  updateSettings: (patch: Partial<AppState['settings']>) => void
 }
 
 const AppContext = React.createContext<AppContextValue | null>(null)
 
-function readStoredState(): AppState | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<AppState>
-    const seed = createSeedState()
-    if (!parsed || !Array.isArray(parsed.posts) || parsed.posts.length === 0) return null
-    return {
-      ...seed,
-      ...parsed,
-      settings: { ...seed.settings, ...parsed.settings },
+function fail(message: string) {
+  toast.error(message)
+}
+
+function AppProviderInner({ children }: { children: React.ReactNode }) {
+  const dispatch = useDispatch<AppDispatch>()
+  const userId = useSelector((state: RootState) => state.app.userId)
+  const authReady = useSelector((state: RootState) => state.app.authReady)
+  const profile = useSelector((state: RootState) => state.app.profile)
+  const settings = useSelector((state: RootState) => state.app.settings)
+  const composerOpen = useSelector((state: RootState) => state.app.composerOpen)
+  const composerSeed = useSelector((state: RootState) => state.app.composerSeed)
+
+  const [createPost] = supabaseApi.useCreatePostMutation()
+  const [togglePostLike] = supabaseApi.useTogglePostLikeMutation()
+  const [toggleCommentLike] = supabaseApi.useToggleCommentLikeMutation()
+  const [addCommentMutation] = supabaseApi.useAddCommentMutation()
+  const [toggleSaved] = supabaseApi.useToggleSavedMutation()
+  const [hidePostMutation] = supabaseApi.useHidePostMutation()
+  const [toggleRepostMutation] = supabaseApi.useToggleRepostMutation()
+  const [quoteRepostMutation] = supabaseApi.useQuoteRepostMutation()
+  const [blockUserMutation] = supabaseApi.useBlockUserMutation()
+  const [unblockUserMutation] = supabaseApi.useUnblockUserMutation()
+  const [reportContentMutation] = supabaseApi.useReportContentMutation()
+
+  React.useEffect(() => {
+    if (!supabase) {
+      dispatch(setSession(null))
+      return
     }
-  } catch {
-    return null
-  }
-}
+    supabase.auth.getSession().then(({ data }) => {
+      dispatch(setSession(data.session?.user.id ?? null))
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      dispatch(setSession(session?.user.id ?? null))
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [dispatch])
 
-/**
- * Writes the profile straight to storage as well as state, so the guard on
- * /feed sees the new member even before React flushes its effects.
- */
-export function persistProfile(profile: AnonymousProfile) {
-  try {
-    const current = readStoredState() ?? createSeedState()
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, profile }))
-  } catch {
-    // Storage can be unavailable (private mode); state still carries the profile.
-  }
-}
+  const profileQuery = useGetProfileByAuthIdQuery(userId ?? '', { skip: !userId })
+  const profileRecord = profileQuery.data ?? null
+  const profileId = profileRecord?.id ?? null
 
-function mapComments(
-  comments: Comment[],
-  targetId: string,
-  updater: (comment: Comment) => Comment
-): Comment[] {
-  return comments.map((comment) => {
-    if (comment.id === targetId) return updater(comment)
-    return { ...comment, replies: mapComments(comment.replies, targetId, updater) }
-  })
-}
+  React.useEffect(() => {
+    if (!profileRecord) return
+    const { id: _id, ...rest } = profileRecord
+    dispatch(setProfile(rest))
+  }, [profileRecord, dispatch])
 
-function appendReply(comments: Comment[], parentId: string, entry: Comment): Comment[] {
-  return comments.map((comment) => {
-    if (comment.id === parentId) {
-      return { ...comment, replies: [...comment.replies, entry] }
-    }
-    return { ...comment, replies: appendReply(comment.replies, parentId, entry) }
-  })
+  const postsQuery = useGetPostsQuery(profileId ?? '', { skip: !profileId })
+  const commentsQuery = useGetCommentsQuery(profileId ?? '', { skip: !profileId })
+  const repostsQuery = useGetRepostsQuery(undefined, { skip: !profileId })
+  const blocksQuery = useGetMyBlocksQuery(profileId ?? '', { skip: !profileId })
+  const reportsQuery = useGetMyReportsQuery(profileId ?? '', { skip: !profileId })
+
+  const posts = React.useMemo(() => {
+    const records = postsQuery.data ?? []
+    const comments = commentsQuery.data ?? []
+    const reposts = repostsQuery.data ?? []
+    return records.map(({ authorId: _authorId, ...post }) => ({
+      ...post,
+      reposts: post.reposts + reposts.filter((repost) => repost.postId === post.id).length,
+      comments: buildCommentTree(comments, post.id),
+    }))
+  }, [postsQuery.data, commentsQuery.data, repostsQuery.data])
+
+  const state: AppState = React.useMemo(
+    () => ({
+      profile,
+      posts,
+      reposts: repostsQuery.data ?? [],
+      reports: reportsQuery.data ?? [],
+      blocked: blocksQuery.data ?? [],
+      settings,
+    }),
+    [profile, posts, repostsQuery.data, reportsQuery.data, blocksQuery.data, settings]
+  )
+
+  const hydrated = authReady && (!userId || profileQuery.isSuccess || profileQuery.isError)
+
+  const value: AppContextValue = React.useMemo(
+    () => ({
+      state,
+      hydrated,
+      profile,
+      settings,
+      composerOpen,
+      composerSeed,
+      openComposer: (seed) => dispatch(openComposerAction(seed ?? null)),
+      closeComposer: () => dispatch(closeComposerAction()),
+
+      registerAccount: async (nextProfile, accessCode) => {
+        const client = requireSupabase()
+        const { data, error } = await client.auth.signUp({
+          email: usernameToEmail(nextProfile.username),
+          password: accessCode,
+        })
+        if (error) throw new Error(error.message)
+        if (!data.user) throw new Error('Could not create your account. Try again.')
+        if (!data.session) {
+          throw new Error(
+            'Account created without a session — disable email confirmation in Supabase Auth settings, then try again.'
+          )
+        }
+        const { data: inserted, error: profileError } = await client
+          .from('profiles')
+          .insert({ username: nextProfile.username, auth_id: data.user.id })
+          .select('id,created_at')
+          .single()
+        if (profileError) throw new Error(profileError.message)
+
+        const { error: detailsError } = await client.from('profile_details').insert({
+          profile_id: inserted.id,
+          age_range: nextProfile.ageRange,
+          sector: nextProfile.sector,
+          career_level: nextProfile.careerLevel,
+          experience: nextProfile.experience,
+          mentorship: nextProfile.mentorship,
+        })
+        if (detailsError) {
+          await client.from('profiles').delete().eq('id', inserted.id)
+          throw new Error(detailsError.message)
+        }
+        dispatch(
+          setSession(data.user.id)
+        )
+        dispatch(setProfile({ ...nextProfile, joinedAt: inserted.created_at }))
+      },
+
+      signIn: async (username, accessCode) => {
+        const client = requireSupabase()
+        const { error } = await client.auth.signInWithPassword({
+          email: usernameToEmail(username),
+          password: normalizeAccessCode(accessCode),
+        })
+        if (error) throw new Error('Incorrect username or access code.')
+      },
+
+      signOut: async () => {
+        await supabase?.auth.signOut()
+        dispatch(supabaseApi.util.resetApiState())
+        dispatch(setSession(null))
+        dispatch(setProfile(null))
+      },
+
+      publishPost: async (input) => {
+        if (!profileId || !profile) throw new Error('You are signed out.')
+        return createPost({ profileId, input }).unwrap()
+      },
+
+      toggleLike: (postId) => {
+        if (!profileId) return
+        const post = postsQuery.data?.find((item) => item.id === postId)
+        if (!post) return
+        togglePostLike({ profileId, postId, liked: post.likedByMe })
+          .unwrap()
+          .catch(() => fail('Could not update your like.'))
+      },
+
+      toggleCommentLike: (_postId, commentId) => {
+        if (!profileId) return
+        const comment = commentsQuery.data?.find((item) => item.id === commentId)
+        if (!comment) return
+        toggleCommentLike({ profileId, commentId, liked: comment.likedByMe })
+          .unwrap()
+          .catch(() => fail('Could not update your like.'))
+      },
+
+      addComment: (postId, body, parentCommentId) => {
+        if (!profileId || !profile) return
+        addCommentMutation({
+          id: crypto.randomUUID(),
+          profileId,
+          username: profile.username,
+          postId,
+          body: body.trim(),
+          parentId: parentCommentId,
+        })
+          .unwrap()
+          .catch(() => fail('Could not post your comment.'))
+      },
+
+      toggleBookmark: (postId) => {
+        if (!profileId) return
+        const post = postsQuery.data?.find((item) => item.id === postId)
+        if (!post) return
+        toggleSaved({ profileId, postId, saved: post.savedByMe })
+          .unwrap()
+          .catch(() => fail('Could not update saved posts.'))
+      },
+
+      hidePost: (postId) => {
+        if (!profileId) return
+        hidePostMutation({ profileId, postId })
+          .unwrap()
+          .catch(() => fail('Could not hide this post.'))
+      },
+
+      toggleRepost: async (postId) => {
+        if (!profileId || !profile) return false
+        const reposted = (repostsQuery.data ?? []).some(
+          (item) => item.postId === postId && item.by === profile.username && !item.quote
+        )
+        try {
+          return await toggleRepostMutation({
+            profileId,
+            username: profile.username,
+            postId,
+            reposted,
+          }).unwrap()
+        } catch (error) {
+          fail('Could not update your repost.')
+          throw error
+        }
+      },
+
+      quoteRepost: (postId, quote) => {
+        if (!profileId || !profile) return
+        quoteRepostMutation({
+          id: crypto.randomUUID(),
+          profileId,
+          username: profile.username,
+          postId,
+          quote,
+        })
+          .unwrap()
+          .catch(() => fail('Could not share your quote repost.'))
+      },
+
+      blockUser: (username) => {
+        if (!profileId) return
+        blockUserMutation({ blockerId: profileId, blockedUsername: username })
+          .unwrap()
+          .then(() => toast.success(`${username} blocked`))
+          .catch(() => fail('Could not block this member.'))
+      },
+
+      unblockUser: (username) => {
+        if (!profileId) return
+        unblockUserMutation({ blockerId: profileId, blockedUsername: username })
+          .unwrap()
+          .then(() => toast.success(`${username} unblocked`))
+          .catch(() => fail('Could not unblock this member.'))
+      },
+
+      reportContent: (report) => {
+        if (!profileId) return
+        reportContentMutation({
+          reporterId: profileId,
+          targetType: report.targetType,
+          targetId: report.targetId,
+          targetAuthor: report.targetAuthor,
+          reason: report.reason,
+          note: report.note,
+        })
+          .unwrap()
+          .then(() => toast.success('Report saved'))
+          .catch(() => fail('Could not save your report.'))
+      },
+
+      updateSettings: (patch) => dispatch(setSettings(patch)),
+    }),
+    [
+      state,
+      hydrated,
+      profile,
+      settings,
+      composerOpen,
+      composerSeed,
+      dispatch,
+      postsQuery.data,
+      commentsQuery.data,
+      repostsQuery.data,
+      profileId,
+      createPost,
+      togglePostLike,
+      toggleCommentLike,
+      addCommentMutation,
+      toggleSaved,
+      hidePostMutation,
+      toggleRepostMutation,
+      quoteRepostMutation,
+      blockUserMutation,
+      unblockUserMutation,
+      reportContentMutation,
+    ]
+  )
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = React.useState<AppState>(() => createSeedState())
-  const [hydrated, setHydrated] = React.useState(false)
-  const [composerOpen, setComposerOpen] = React.useState(false)
-  const [composerSeed, setComposerSeed] = React.useState<ComposerSeed | null>(null)
-
-  React.useEffect(() => {
-    const stored = readStoredState()
-    if (stored) setState(stored)
-    setHydrated(true)
-  }, [])
-
-  React.useEffect(() => {
-    if (!hydrated) return
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch {
-      // Storage can be unavailable (private mode); the prototype still works in memory.
-    }
-  }, [state, hydrated])
-
-  const value = React.useMemo<AppContextValue>(() => {
-    const updatePost = (postId: string, updater: (post: Post) => Post) =>
-      setState((current) => ({
-        ...current,
-        posts: current.posts.map((post) => (post.id === postId ? updater(post) : post)),
-      }))
-
-    return {
-      state,
-      hydrated,
-      profile: state.profile,
-      settings: state.settings,
-      composerOpen,
-      composerSeed,
-      openComposer: (seed) => {
-        setComposerSeed(seed ?? null)
-        setComposerOpen(true)
-      },
-      closeComposer: () => setComposerOpen(false),
-      completeOnboarding: (profile) => {
-        setState((current) => ({ ...current, profile }))
-      },
-      publishPost: (input) => {
-        const username = state.profile?.username ?? 'MenzoneMember_000'
-        const parts = [input.body.trim(), ...(input.threadParts ?? []).map((p) => p.trim())].filter(
-          Boolean
-        )
-        const now = Date.now()
-        const threadId = parts.length > 1 ? createId('th') : undefined
-
-        const created = parts.map((body, index) => ({
-          id: createId('p'),
-          author: username,
-          body,
-          topic: input.topic,
-          createdAt: new Date(now - index * 1000).toISOString(),
-          likes: 0,
-          likedByMe: false,
-          reposts: 0,
-          savedByMe: false,
-          comments: [],
-          thread: threadId
-            ? { id: threadId, index, total: parts.length }
-            : undefined,
-        }))
-
-        setState((current) => ({ ...current, posts: [...created, ...current.posts] }))
-        return { postId: created[0].id, threadId }
-      },
-      toggleLike: (postId) =>
-        updatePost(postId, (post) => ({
-          ...post,
-          likedByMe: !post.likedByMe,
-          likes: Math.max(0, post.likes + (post.likedByMe ? -1 : 1)),
-        })),
-      toggleCommentLike: (postId, commentId) =>
-        updatePost(postId, (post) => ({
-          ...post,
-          comments: mapComments(post.comments, commentId, (comment) => ({
-            ...comment,
-            likedByMe: !comment.likedByMe,
-            likes: Math.max(0, comment.likes + (comment.likedByMe ? -1 : 1)),
-          })),
-        })),
-      addComment: (postId, body, parentCommentId) => {
-        const trimmed = body.trim()
-        const author = state.profile?.username
-        if (!trimmed || !author) return
-        const entry: Comment = {
-          id: createId('c'),
-          author,
-          body: trimmed,
-          createdAt: new Date().toISOString(),
-          likes: 0,
-          likedByMe: false,
-          replies: [],
-        }
-        updatePost(postId, (post) => ({
-          ...post,
-          comments: parentCommentId
-            ? appendReply(post.comments, parentCommentId, entry)
-            : [...post.comments, entry],
-        }))
-      },
-      toggleBookmark: (postId) =>
-        updatePost(postId, (post) => ({ ...post, savedByMe: !post.savedByMe })),
-      hidePost: (postId) => updatePost(postId, (post) => ({ ...post, hiddenByMe: true })),
-      toggleRepost: (postId) => {
-        const author = state.profile?.username
-        if (!author) return false
-        const existing = state.reposts.find(
-          (repost) => repost.postId === postId && repost.by === author && !repost.quote
-        )
-        if (existing) {
-          setState((current) => ({
-            ...current,
-            reposts: current.reposts.filter((repost) => repost.id !== existing.id),
-          }))
-          return false
-        }
-        setState((current) => ({
-          ...current,
-          reposts: [
-            { id: createId('rp'), postId, by: author, createdAt: new Date().toISOString() },
-            ...current.reposts,
-          ],
-        }))
-        return true
-      },
-      quoteRepost: (postId, quote) => {
-        const author = state.profile?.username
-        if (!author) return
-        setState((current) => ({
-          ...current,
-          reposts: [
-            {
-              id: createId('rp'),
-              postId,
-              by: author,
-              quote: quote.trim() || undefined,
-              createdAt: new Date().toISOString(),
-            },
-            ...current.reposts,
-          ],
-        }))
-      },
-      blockUser: (username) =>
-        setState((current) =>
-          current.blocked.includes(username)
-            ? current
-            : { ...current, blocked: [...current.blocked, username] }
-        ),
-      unblockUser: (username) =>
-        setState((current) => ({
-          ...current,
-          blocked: current.blocked.filter((name) => name !== username),
-        })),
-      reportContent: (report) =>
-        setState((current) => ({
-          ...current,
-          reports: [
-            { ...report, id: createId('report'), createdAt: new Date().toISOString() },
-            ...current.reports,
-          ],
-        })),
-      updateSettings: (patch) =>
-        setState((current) => ({
-          ...current,
-          settings: { ...current.settings, ...patch },
-        })),
-      resetDemo: () =>
-        setState((current) => {
-          const seed = createSeedState()
-          return {
-            ...seed,
-            profile: current.profile,
-            settings: current.settings,
-          }
-        }),
-      signOut: () => setState((current) => ({ ...current, profile: null })),
-    }
-  }, [state, hydrated, composerOpen, composerSeed])
-
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+  const [store] = React.useState(makeStore)
+  return (
+    <Provider store={store}>
+      <AppProviderInner>{children}</AppProviderInner>
+    </Provider>
+  )
 }
 
 export function useApp() {

@@ -5,7 +5,7 @@ export function TopicBadge({ topic, className }: { topic: Topic; className?: str
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.68rem] font-semibold text-foreground',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.68rem] font-semibold whitespace-nowrap text-foreground',
         className
       )}
     >

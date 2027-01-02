@@ -31,10 +31,9 @@ export default function TermsPage() {
 
       <ContentSection title="This is a prototype">
         <p>
-          Menzone is currently a front-end prototype. The feed contains seeded sample content,
-          nothing is published to a server, and no live moderation, account system or mentorship
-          matching exists yet. Features described on this site describe the intended product; they
-          are not a guarantee that a service is live.
+          Menzone is a working prototype backed by Supabase. The feed contains seeded sample
+          content alongside member posts. There is no live moderation team and no mentorship
+          matching yet.
         </p>
       </ContentSection>
 

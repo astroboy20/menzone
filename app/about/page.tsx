@@ -38,10 +38,9 @@ export default function AboutPage() {
 
       <ContentSection title="Where the product is today">
         <p>
-          This site is a working front-end prototype. The posts, comments and conversations you see
-          are seeded sample content, and everything you do lives in your own browser. Nothing is
-          published to a server, there is no live moderation team, and mentorship is a direction we
-          are building toward rather than a live matching service.
+          Menzone runs on Supabase: accounts, posts and comments are stored in a database. Some
+          of the earliest posts are seeded sample content; there is no live moderation team yet,
+          and mentorship is a direction we are building toward rather than a live matching service.
         </p>
         <p>
           That honesty matters. A real launch would need a reviewed privacy policy, an established

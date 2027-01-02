@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import { toast } from 'sonner'
 import { useApp } from '@/components/app/app-provider'
 import { Button } from '@/components/ui/button'
 import {
@@ -65,7 +64,6 @@ export function ReportDialog({
       reason,
       note: note.trim() || undefined,
     })
-    toast.success('Report saved')
     onOpenChange(false)
   }
 

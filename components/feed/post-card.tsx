@@ -52,20 +52,16 @@ export function PostCard({
             </p>
             <PostMenu post={post} />
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <time dateTime={post.createdAt}>{formatRelativeTime(post.createdAt)}</time>
-            <TopicBadge topic={topic} />
-            {thread ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                <MessagesSquare aria-hidden="true" className="size-3.5" />
-                Part {thread.index + 1} of {thread.total}
-              </span>
-            ) : null}
+          <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <time dateTime={post.createdAt} className="shrink-0">
+              {formatRelativeTime(post.createdAt)}
+            </time>
+            <TopicBadge topic={topic} className="shrink-0" />
           </div>
         </div>
       </header>
 
-      <p className="mt-3.5 text-[0.975rem] leading-relaxed whitespace-pre-wrap text-pretty text-foreground">
+      <p className="mt-3.5 text-[0.975rem] leading-relaxed break-words whitespace-pre-wrap text-pretty text-foreground">
         {post.body}
       </p>
 
@@ -126,7 +122,7 @@ export function RepostCard({ repost, post }: { repost: Repost; post: Post }) {
       </div>
 
       {repost.quote ? (
-        <p className="mt-3 text-[0.975rem] leading-relaxed whitespace-pre-wrap text-pretty text-foreground">
+        <p className="mt-3 text-[0.975rem] leading-relaxed break-words whitespace-pre-wrap text-pretty text-foreground">
           {repost.quote}
         </p>
       ) : null}

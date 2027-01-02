@@ -69,10 +69,10 @@ export function QuoteDialog({
         <div className="rounded-xl border border-border p-3.5">
           <div className="flex items-center gap-2">
             <UserAvatar username={post.author} size="xs" />
-            <span className="truncate text-xs font-bold text-foreground">{post.author}</span>
-            <span className="text-xs text-muted-foreground">· {topic.short}</span>
+            <span className="min-w-0 truncate text-xs font-bold text-foreground">{post.author}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">· {topic.short}</span>
           </div>
-          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground">{post.body}</p>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed break-words text-foreground">{post.body}</p>
         </div>
 
         <DialogFooter showCloseButton={false}>

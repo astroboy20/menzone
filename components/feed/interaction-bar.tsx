@@ -19,7 +19,7 @@ import type { Post } from '@/lib/types'
 import { cn, formatCount } from '@/lib/utils'
 
 export const ACTION_CLASS =
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none'
+  'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none sm:gap-1.5 sm:px-2.5'
 
 export function InteractionBar({
   post,
@@ -46,7 +46,7 @@ export function InteractionBar({
   )
 
   return (
-    <div className={cn('flex items-center justify-between gap-0.5', className)}>
+    <div className={cn('flex items-center justify-between gap-0 sm:gap-0.5', className)}>
       <motion.button
         type="button"
         aria-pressed={liked}
@@ -78,9 +78,9 @@ export function InteractionBar({
         <span className="sr-only">comments</span>
       </button>
 
-      <button type="button" onClick={onReply} className={ACTION_CLASS}>
-        <CornerUpLeft aria-hidden="true" className="size-4" />
-        <span>Reply</span>
+      <button type="button" onClick={onReply} aria-label="Reply" className={ACTION_CLASS}>
+        <CornerUpLeft aria-hidden="true" className="size-4 shrink-0" />
+        <span className="hidden sm:inline">Reply</span>
       </button>
 
       <DropdownMenu>
@@ -99,9 +99,13 @@ export function InteractionBar({
         <DropdownMenuContent align="center" className="w-48">
           <DropdownMenuGroup>
             <DropdownMenuItem
-              onClick={() => {
-                const added = toggleRepost(post.id)
-                toast.success(added ? 'Reposted' : 'Repost removed')
+              onClick={async () => {
+                try {
+                  const added = await toggleRepost(post.id)
+                  toast.success(added ? 'Reposted' : 'Repost removed')
+                } catch {
+                  // The provider already reported the failure.
+                }
               }}
             >
               <Repeat2 />
@@ -121,8 +125,8 @@ export function InteractionBar({
         onClick={() => setShareOpen(true)}
         className={ACTION_CLASS}
       >
-        <Share2 aria-hidden="true" className="size-4" />
-        <span>Share</span>
+        <Share2 aria-hidden="true" className="size-4 shrink-0" />
+        <span className="hidden sm:inline">Share</span>
       </button>
 
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} post={post} />

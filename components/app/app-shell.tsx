@@ -33,7 +33,7 @@ function ShellFrame({
   const blocked = requireProfile && hydrated && !profile
 
   React.useEffect(() => {
-    if (blocked) router.replace('/join')
+    if (blocked) router.replace('/signin')
   }, [blocked, router])
 
   return (
@@ -68,8 +68,8 @@ function ComposerMount() {
 }
 
 /**
- * Wraps every in-app route: provides prototype state, keeps un-onboarded
- * visitors out of the community pages, and mounts the shared composer.
+ * Wraps every in-app route: provides the Redux/Supabase state, keeps
+ * signed-out visitors out of the community pages, and mounts the composer.
  */
 export function AppShell({
   children,

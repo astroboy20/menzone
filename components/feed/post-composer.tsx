@@ -87,20 +87,23 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
 
     setSubmitting(true)
     const extraParts = isThread ? parts.map((part) => part.trim()).filter(Boolean) : []
-    const result = publishPost({
-      body: body.trim(),
-      topic: topic as TopicId,
-      threadParts: extraParts.length > 0 ? extraParts : undefined,
-    })
 
-    const isRealThread = extraParts.length > 0
-    toast.success(isRealThread ? 'Thread posted' : 'Post posted')
-    onClose()
-
-    if (result.threadId) {
-      router.push(`/threads/${result.threadId}`)
-    } else {
-      router.push('/feed?tab=latest')
+    try {
+      const result = await publishPost({
+        body: body.trim(),
+        topic: topic as TopicId,
+        threadParts: extraParts.length > 0 ? extraParts : undefined,
+      })
+      toast.success(extraParts.length > 0 ? 'Thread posted' : 'Post posted')
+      onClose()
+      if (result.threadId) {
+        router.push(`/threads/${result.threadId}`)
+      } else {
+        router.push('/feed?tab=latest')
+      }
+    } catch {
+      setSubmitting(false)
+      toast.error('Could not post. Try again.')
     }
   }
 
@@ -152,7 +155,7 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
               topicError && 'border-destructive ring-3 ring-destructive/20'
             )}
           >
-            <span className={cn('flex-1 truncate text-sm', !topic && 'font-normal text-muted-foreground')}>
+            <span className={cn('min-w-0 flex-1 truncate text-sm', !topic && 'font-normal text-muted-foreground')}>
               {TOPICS.find((item) => item.id === topic)?.label ?? 'Select…'}
             </span>
           </SelectTrigger>
@@ -196,7 +199,7 @@ function ComposerFields({ seed, onClose }: { seed: ComposerSeed | null; onClose:
                   type="button"
                   onClick={() => removePart(index)}
                   aria-label={`Remove part ${index + 2}`}
-                  className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
                 >
                   <X aria-hidden="true" className="size-3.5" />
                 </button>

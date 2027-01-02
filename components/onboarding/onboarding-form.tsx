@@ -4,9 +4,13 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, Lock, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { useDispatch } from 'react-redux'
 import { IdentityCard } from '@/components/onboarding/username-generator'
 import { SectorSelect } from '@/components/onboarding/sector-select'
-import { persistProfile, useApp } from '@/components/app/app-provider'
+import { useApp } from '@/components/app/app-provider'
+import type { AppDispatch } from '@/lib/store'
+import { supabaseApi } from '@/lib/supabase/api'
+import { generateAccessCode } from '@/lib/access-code'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -23,7 +27,6 @@ import {
   EXPERIENCE_OPTIONS,
   MENTORSHIP_OPTIONS,
 } from '@/lib/onboarding-config'
-import { SEED_AUTHORS } from '@/lib/mock-data'
 import type { AnonymousProfile, CareerLevel, MentorshipPreference } from '@/lib/types'
 import { generateUsername } from '@/lib/username-generator'
 import { cn } from '@/lib/utils'
@@ -66,7 +69,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 export function OnboardingForm() {
   const router = useRouter()
-  const { completeOnboarding, hydrated } = useApp()
+  const dispatch = useDispatch<AppDispatch>()
+  const { registerAccount } = useApp()
 
   const [ageRange, setAgeRange] = React.useState('')
   const [sector, setSector] = React.useState('')
@@ -74,16 +78,19 @@ export function OnboardingForm() {
   const [experience, setExperience] = React.useState('')
   const [mentorship, setMentorship] = React.useState<MentorshipPreference | ''>('')
   const [username, setUsername] = React.useState('')
+  const [accessCode, setAccessCode] = React.useState('')
   const [errors, setErrors] = React.useState<Partial<Record<FieldName, string>>>({})
   const [submitting, setSubmitting] = React.useState(false)
 
-  // Generate the first handle on the client so the server-rendered card stays stable.
+  // Generate the first handle + code on the client so the server render stays stable.
   React.useEffect(() => {
-    setUsername(generateUsername(SEED_AUTHORS))
+    setUsername(generateUsername())
+    setAccessCode(generateAccessCode())
   }, [])
 
   const regenerate = React.useCallback(() => {
-    setUsername(generateUsername(SEED_AUTHORS))
+    setUsername(generateUsername())
+    setAccessCode(generateAccessCode())
   }, [])
 
   function clearError(field: FieldName) {
@@ -121,7 +128,7 @@ export function OnboardingForm() {
 
     setSubmitting(true)
     const profile: AnonymousProfile = {
-      username: username || generateUsername(SEED_AUTHORS),
+      username,
       ageRange,
       sector,
       careerLevel: careerLevel as CareerLevel,
@@ -130,13 +137,24 @@ export function OnboardingForm() {
       joinedAt: new Date().toISOString(),
     }
 
-    // Short pause so the loading state is visible while the identity is created.
-    await new Promise((resolve) => setTimeout(resolve, 700))
+    const taken = await dispatch(supabaseApi.endpoints.checkUsername.initiate(username))
+      .unwrap()
+      .catch(() => false)
+    if (taken) {
+      regenerate()
+      setSubmitting(false)
+      toast.error('That username was just taken — a new one is ready.')
+      return
+    }
 
-    completeOnboarding(profile)
-    persistProfile(profile)
-    toast.success(`Welcome, ${profile.username}`)
-    router.push('/feed')
+    try {
+      await registerAccount(profile, accessCode)
+      toast.success(`Welcome, ${profile.username}`)
+      router.push('/feed')
+    } catch (error) {
+      setSubmitting(false)
+      toast.error(error instanceof Error ? error.message : 'Could not create your account.')
+    }
   }
 
   return (
@@ -333,7 +351,7 @@ export function OnboardingForm() {
                       <span className="size-1.5 rounded-full bg-primary-foreground" />
                     ) : null}
                   </span>
-                  <span className="text-sm font-bold text-foreground">{option.label}</span>
+                  <span className="min-w-0 text-sm font-bold text-foreground">{option.label}</span>
                 </label>
               ))}
             </div>
@@ -344,7 +362,7 @@ export function OnboardingForm() {
 
           {/* Identity */}
           {username ? (
-            <IdentityCard username={username} onRegenerate={regenerate} />
+            <IdentityCard username={username} accessCode={accessCode} onRegenerate={regenerate} />
           ) : (
             <div className="flex h-[7.5rem] items-center justify-center rounded-2xl border border-border bg-surface text-muted-foreground">
               <RefreshCw aria-hidden="true" className="size-4 animate-spin" />
@@ -356,7 +374,7 @@ export function OnboardingForm() {
         <div className="mt-7 flex flex-col gap-3">
           <Button
             type="submit"
-            disabled={submitting || !hydrated || !username}
+            disabled={submitting || !username || !accessCode}
             className="h-12 w-full rounded-full text-[0.95rem] font-semibold"
           >
             {submitting ? (

@@ -36,7 +36,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
             <div className="pt-6 sm:pt-8">
               <Link
                 href="/feed"
-                className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
               >
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 Back to the feed

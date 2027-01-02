@@ -72,20 +72,19 @@ export function RightRail() {
           </ul>
 
           {topics.length > 0 ? (
-            <div className="mt-4 border-t border-border pt-3.5">
-              <div className="flex flex-wrap gap-1.5">
-                {topics.map(({ topic, replies }) => (
+            <ul className="mt-4 divide-y divide-border border-t border-border">
+              {topics.map(({ topic, replies }) => (
+                <li key={topic}>
                   <Link
-                    key={topic}
                     href={`/feed?topic=${topic}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="flex items-center justify-between gap-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
                   >
                     {getTopic(topic).short}
-                    <span className="font-normal text-muted-foreground">{replies}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{replies} replies</span>
                   </Link>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           ) : null}
         </section>
 

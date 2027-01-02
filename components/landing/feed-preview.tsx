@@ -14,15 +14,15 @@ export function FeedPreview() {
         >
           SN
         </span>
-        <p className="truncate text-sm font-bold text-foreground">SteadyNorth_410</p>
-        <span className="text-xs text-muted-foreground">12m ago</span>
-        <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-1 text-[0.7rem] font-semibold text-foreground sm:inline-flex">
+        <p className="min-w-0 truncate text-sm font-bold text-foreground">SteadyNorth_410</p>
+        <span className="shrink-0 text-xs text-muted-foreground">12m ago</span>
+        <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-1 text-[0.7rem] font-semibold text-foreground sm:inline-flex">
           <topic.icon aria-hidden="true" className="size-3.5 text-gold" />
           {topic.short}
         </span>
       </div>
 
-      <p className="mt-4 text-[0.95rem] leading-relaxed text-foreground text-pretty">
+      <p className="mt-4 text-[0.95rem] leading-relaxed break-words text-foreground text-pretty">
         I&apos;m honestly getting tired of being the person everyone expects to have everything
         figured out. Sometimes I just want to say I don&apos;t know what I&apos;m doing either.
       </p>

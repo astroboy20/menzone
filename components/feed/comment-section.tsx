@@ -110,11 +110,11 @@ function CommentItem({
       <UserAvatar username={comment.author} size={depth === 0 ? 'sm' : 'xs'} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className="truncate text-xs font-bold text-foreground">{comment.author}</p>
+          <p className="min-w-0 truncate text-xs font-bold text-foreground">{comment.author}</p>
           <span className="shrink-0 text-xs text-muted-foreground">
             · {formatRelativeTime(comment.createdAt)}
           </span>
-          <span className="ml-auto">
+          <span className="ml-auto shrink-0">
             <CommentMenu
               comment={comment}
               isOwnComment={comment.author === me}
@@ -124,7 +124,7 @@ function CommentItem({
           </span>
         </div>
 
-        <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-pretty text-foreground">
+        <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap text-pretty text-foreground">
           {comment.body}
         </p>
 

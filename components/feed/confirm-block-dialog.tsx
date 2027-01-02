@@ -1,6 +1,5 @@
 'use client'
 
-import { toast } from 'sonner'
 import { useApp } from '@/components/app/app-provider'
 import {
   AlertDialog,
@@ -41,7 +40,6 @@ export function ConfirmBlockDialog({
             onClick={() => {
               blockUser(username)
               onOpenChange(false)
-              toast.success(`${username} blocked`)
             }}
             className="h-10 rounded-full bg-destructive px-5 font-semibold text-white hover:bg-destructive/90"
           >

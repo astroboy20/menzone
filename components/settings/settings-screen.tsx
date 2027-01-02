@@ -3,7 +3,6 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { LifeBuoy } from 'lucide-react'
-import { toast } from 'sonner'
 import { useApp } from '@/components/app/app-provider'
 import { AppSidebar } from '@/components/feed/app-sidebar'
 import { MobileNav } from '@/components/feed/mobile-nav'
@@ -42,8 +41,7 @@ function SettingsSection({
 }
 
 export function SettingsScreen() {
-  const { state, profile, settings, updateSettings, unblockUser, resetDemo, signOut } = useApp()
-  const [resetOpen, setResetOpen] = React.useState(false)
+  const { state, profile, settings, updateSettings, unblockUser, signOut } = useApp()
   const [leaveOpen, setLeaveOpen] = React.useState(false)
 
   const username = profile?.username ?? 'MenzoneMember_000'
@@ -81,7 +79,7 @@ export function SettingsScreen() {
               <SettingsSection title="Identity">
                 <div className="flex items-center gap-4">
                   <UserAvatar username={username} highlight size="lg" />
-                  <p className="truncate text-lg font-extrabold tracking-tight text-foreground">
+                  <p className="min-w-0 truncate text-lg font-extrabold tracking-tight text-foreground">
                     {username}
                   </p>
                 </div>
@@ -149,10 +147,7 @@ export function SettingsScreen() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => {
-                            unblockUser(name)
-                            toast.success(`${name} unblocked`)
-                          }}
+                          onClick={() => unblockUser(name)}
                           className="h-9 shrink-0 rounded-full px-4 font-semibold"
                         >
                           Unblock
@@ -171,11 +166,11 @@ export function SettingsScreen() {
                     {state.reports.map((report) => (
                       <li key={report.id} className="flex items-start justify-between gap-4 py-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground">
+                          <p className="text-sm font-semibold break-words text-foreground">
                             {report.targetType === 'post' ? 'Post' : 'Comment'} by{' '}
                             {report.targetAuthor}
                           </p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
+                          <p className="mt-0.5 text-xs break-words text-muted-foreground">
                             {REPORT_REASONS.find((reason) => reason.value === report.reason)?.label}
                             {report.note ? ` — “${report.note}”` : ''}
                           </p>
@@ -191,23 +186,14 @@ export function SettingsScreen() {
                 )}
               </SettingsSection>
 
-              <SettingsSection title="Demo data">
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    variant="outline"
-                    onClick={() => setResetOpen(true)}
-                    className="h-10 rounded-full px-4 font-semibold"
-                  >
-                    Reset demo
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setLeaveOpen(true)}
-                    className="h-10 rounded-full border-destructive/30 px-4 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    Leave Menzone
-                  </Button>
-                </div>
+              <SettingsSection title="Account">
+                <Button
+                  variant="outline"
+                  onClick={() => setLeaveOpen(true)}
+                  className="h-10 rounded-full border-destructive/30 px-4 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  Sign out
+                </Button>
               </SettingsSection>
 
               <section className="flex items-start gap-3.5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -247,42 +233,14 @@ export function SettingsScreen() {
 
       <MobileNav active="settings" />
 
-      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold tracking-tight">
-              Reset demo data?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="leading-relaxed">
-              Posts, likes, saves, reports and blocks will be reset. Your identity stays.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="h-10 rounded-full px-4 font-semibold">
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                resetDemo()
-                setResetOpen(false)
-                toast.success('Demo reset')
-              }}
-              className="h-10 rounded-full px-5 font-semibold"
-            >
-              Reset demo
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
       <AlertDialog open={leaveOpen} onOpenChange={setLeaveOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-bold tracking-tight">
-              Leave Menzone?
+              Sign out?
             </AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed">
-              Your identity will be removed from this browser.
+              You can sign back in with your username and access code.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -290,16 +248,15 @@ export function SettingsScreen() {
               Stay
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
-                signOut()
+              onClick={async () => {
+                await signOut()
                 setLeaveOpen(false)
-                toast('You left Menzone')
-                // Full navigation so the in-app guard cannot bounce back to /join.
+                // Full navigation so the in-app guard cannot bounce back.
                 window.location.href = '/'
               }}
               className="h-10 rounded-full bg-destructive px-5 font-semibold text-white hover:bg-destructive/90"
             >
-              Leave
+              Sign out
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

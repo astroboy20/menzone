@@ -52,7 +52,7 @@ export default function GuidelinesPage() {
           <Link href="/privacy" className="font-semibold text-primary underline-offset-4 hover:underline">
             Privacy Policy
           </Link>{' '}
-          for what is public, what stays private and what the prototype stores.
+          for what is public and what stays private.
         </p>
       </ContentSection>
 
@@ -66,9 +66,8 @@ export default function GuidelinesPage() {
         <div className="flex gap-3 rounded-2xl border border-border bg-surface p-4 text-sm">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
           <p>
-            <span className="font-semibold text-foreground">In this prototype,</span> reports are saved
-            on your device only — no moderation team receives them. A real launch would need an
-            established moderation and escalation process before anyone joins.
+            <span className="font-semibold text-foreground">Reports are saved to your account.</span>{' '}
+            A moderation team reviews them as the service grows.
           </p>
         </div>
       </ContentSection>

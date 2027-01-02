@@ -73,7 +73,7 @@ export function ShareDialog({
 
         <blockquote className="rounded-xl border border-border p-3.5">
           <p className="text-xs font-semibold text-muted-foreground">{post.author}</p>
-          <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-foreground">{post.body}</p>
+          <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed break-words text-foreground">{post.body}</p>
         </blockquote>
 
         <DialogFooter showCloseButton={false}>

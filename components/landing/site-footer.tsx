@@ -16,61 +16,53 @@ const COMPANY_LINKS = [
   { label: 'Contact', href: '/contact' },
 ]
 
+function LinkList({ links }: { links: { label: string; href: string }[] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {links.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+          >
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function SiteFooter() {
   return (
     <footer className="bg-background">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
-            <Link href="/" aria-label="Menzone home" className="inline-flex rounded-md">
-              <MenzoneLogo />
-            </Link>
-            <p className="mt-5 max-w-sm text-xs leading-relaxed text-muted-foreground">
-              {siteConfig.supportNotice.title}: {siteConfig.supportNotice.body}{' '}
-              <a
-                href={siteConfig.supportNotice.href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="font-semibold text-primary hover:underline"
-              >
-                {siteConfig.supportNotice.linkLabel}
-              </a>
-              .
-            </p>
-          </div>
-
+          <Link href="/" aria-label="Menzone home" className="inline-flex h-fit rounded-md">
+            <MenzoneLogo />
+          </Link>
           <nav aria-label="Platform">
-            <ul className="flex flex-col gap-3">
-              {PLATFORM_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LinkList links={PLATFORM_LINKS} />
           </nav>
-
           <nav aria-label="Company">
-            <ul className="flex flex-col gap-3">
-              {COMPANY_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LinkList links={COMPANY_LINKS} />
           </nav>
         </div>
 
-        <p className="mt-12 border-t border-border pt-6 text-xs text-muted-foreground">
+        <p className="mt-12 max-w-xl text-xs leading-relaxed text-muted-foreground">
+          {siteConfig.supportNotice.title}: {siteConfig.supportNotice.body}{' '}
+          <a
+            href={siteConfig.supportNotice.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-semibold whitespace-nowrap text-primary hover:underline"
+          >
+            {siteConfig.supportNotice.linkLabel}
+          </a>
+          .
+        </p>
+
+        <p className="mt-6 border-t border-border pt-6 text-xs text-muted-foreground">
           © {new Date().getFullYear()} Menzone
         </p>
       </div>
